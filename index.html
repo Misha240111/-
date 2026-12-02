@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misha Support</title>
+<style>
+:root{
+  --bg:#000; --fg:#fff; --muted:#9a9a9a; --line:#2a2a2a; --panel:#0d0d0d;
+  --accent:#fff; --danger:#ff4d4d; --ok:#38d66b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
+h1,h2,h3{font-weight:800;letter-spacing:.5px;margin:0 0 12px}
+h1{font-size:26px}h2{font-size:19px}h3{font-size:15px}
+a{color:var(--fg)}
+.wrap{max-width:1080px;margin:0 auto;padding:18px}
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.92);backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px}
+.brand{font-weight:900;font-size:18px;letter-spacing:1px}
+.brand span{background:#fff;color:#000;padding:2px 6px;margin-left:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+button,.btn{cursor:pointer;background:#111;color:#fff;border:1px solid var(--line);
+  padding:7px 12px;font-family:inherit;font-size:13px;border-radius:6px;transition:.15s}
+button:hover,.btn:hover{background:#1c1c1c;border-color:#444}
+button.primary{background:#fff;color:#000;border-color:#fff}
+button.primary:hover{background:#ddd}
+button.danger{border-color:#5a1a1a;color:#ff8080}
+button.danger:hover{background:#2a0d0d}
+button.small{padding:4px 8px;font-size:12px}
+input,textarea,select{width:100%;background:#0a0a0a;color:#fff;border:1px solid var(--line);
+  padding:8px 10px;border-radius:6px;font-family:inherit;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:11px;color:var(--muted)}
+.badge.red{border-color:#5a1a1a;color:#ff8080}
+.badge.green{border-color:#1a5a2e;color:#5aff8a}
+.tag{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.msg{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:#080808}
+.msg .head{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:11.5px}
+.msg .ans{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#0b0b0b;border:1px solid #333;border-radius:12px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.acc{border:1px solid var(--line);border-radius:8px;margin:8px 0;overflow:hidden}
+.acc button{width:100%;text-align:left;border:0;border-radius:0;background:#0c0c0c;padding:12px}
+.acc .body{padding:12px;border-top:1px solid var(--line);display:none;white-space:pre-wrap}
+.acc.open .body{display:block}
+.rank-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:#090909}
+.rank-item .name{flex:1;font-weight:700}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
+.perm-grid label{display:flex;gap:8px;align-items:center;color:#fff;font-size:12.5px;margin:0;background:#080808;border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}
+.perm-grid input{width:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:700;z-index:200;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.notice{border:1px solid #5a1a1a;background:#1a0808;padding:12px;border-radius:8px;margin:10px 0}
+.notice .t{color:#ff8080;font-weight:800;margin-bottom:6px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand" id="brandName">MISHA<span>SUPPORT</span></div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ============================================================
+   КОНФИГ JSONBIN (вариант A — ключ в открытом виде, только тест!)
+   ============================================================ */
+const JSONBIN = {
+  key: "$2a$10$/lKNp2cCj9lOUJxhWQ0uI./vRHpINQt.MWizWPJOnRinj62u0JIgO",
+  bins: {
+    users:       "6b10775a9ae09061bb92c90c",
+    suggestions: "6b1077af75de94618d3e7580",
+    questions:   "6b1077e29ae09061bb92ca6f",
+    appeals:     "6b10783c9ae09061bb92cb58",
+    news:        "6b10786c75de94618d3e7755",
+    ranks:       "6b10789975de94618d3e779d",
+    siteContent: "6b1078dc9ae09061bb92ccbe",
+    logs:        "6b10790b9ae09061bb92cd4c"
+  }
+};
+
+/* ============================================================
+   HTTP-слой JSONBin
+   ============================================================ */
+async function binGet(name){
+  const r = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN.bins[name]}/latest`, {
+    headers: { "X-Master-Key": JSONBIN.key }
+  });
+  if(!r.ok) throw new Error("GET "+name+" "+r.status);
+  const j = await r.json();
+  return j.record;
+}
+async function binPut(name, data){
+  const r = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN.bins[name]}`, {
+    method:"PUT",
+    headers: { "Content-Type":"application/json", "X-Master-Key": JSONBIN.key },
+    body: JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error("PUT "+name+" "+r.status);
+  return (await r.json()).record;
+}
+
+/* ============================================================
+   Хеш пароля (SHA-256)
+   ============================================================ */
+async function sha256(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+/* ============================================================
+   Права
+   ============================================================ */
+const PERMS = [
+  ["answerQuestions","Ответ на вопросы"],
+  ["answerSuggestions","Ответ на предложения"],
+  ["appealReview","Разбор апелляций"],
+  ["editInfo","Изменение информации"],
+  ["assignAdmins","Назначение администраторов"],
+  ["editRanks","Изменение рангов"],
+  ["editPermissions","Изменение разрешений"],
+  ["ban","Блокировка"],
+  ["banQuestions","Запрет писать вопросы"],
+  ["banSuggestions","Запрет писать предложения"],
+  ["banAppeals","Запрет подавать апелляцию"],
+  ["banEditInfo","Запрет менять информацию сайта"],
+  ["publishNews","Публикация новостей"]
+];
+const ALL_PERM_KEYS = PERMS.map(p=>p[0]);
+
+function emptyPerms(){ return Object.fromEntries(ALL_PERM_KEYS.map(k=>[k,false])); }
+
+/* ============================================================
+   Стартовые данные
+   ============================================================ */
+async function seedIfNeeded(){
+  // users
+  let users = await binGet("users").catch(()=>null);
+  if(!Array.isArray(users) || users.length===0){
+    users = [
+      { id:"0", nick:"Антон", tg:"Talon4ick", passHash: await sha256("31441537a"),
+        rankId:"main", registeredAt: Date.now(),
+        ban:null, restrictQuestions:null, restrictSuggestions:null, restrictAppeals:null,
+        protected:true },
+      { id:"1", nick:"Миша", tg:null, passHash: await sha256("24012011"),
+        rankId:"admin2", registeredAt: Date.now(),
+        ban:null, restrictQuestions:null, restrictSuggestions:null, restrictAppeals:null,
+        protected:false }
+    ];
+    await binPut("users", users);
+  }
+
+  // ranks
+  let ranks = await binGet("ranks").catch(()=>null);
+  if(!Array.isArray(ranks) || ranks.length===0){
+    ranks = [
+      { id:"user",    name:"Пользователь",           order:1, locked:true,  perms: emptyPerms() },
+      { id:"helper",  name:"Помощник",               order:2, locked:false, perms: emptyPerms() },
+      { id:"moder",   name:"Модератор",              order:3, locked:false, perms: emptyPerms() },
+      { id:"admin2",  name:"Админ 2",                order:4, locked:false, perms: emptyPerms() },
+      { id:"main",    name:"Главный администратор",  order:5, locked:true,  perms: Object.fromEntries(ALL_PERM_KEYS.map(k=>[k,true])) }
+    ];
+    // Антону — все права
+    await binPut("ranks", ranks);
+  }
+
+  // siteContent
+  let site = await binGet("siteContent").catch(()=>null);
+  if(!site || typeof site!=="object" || Array.isArray(site) || !site.siteName){
+    site = {
+      siteName: "Misha Support",
+      futureAdminInfo: "Раздел пока в разработке",
+      privacyPolicy: DEFAULT_POLICY,
+      faq: DEFAULT_FAQ
+    };
+    await binPut("siteContent", site);
+  }
+
+  // остальные корзины — массивы
+  for(const n of ["questions","suggestions","appeals","news","logs"]){
+    let d = await binGet(n).catch(()=>null);
+    if(!Array.isArray(d)) await binPut(n, []);
+  }
+}
+
+const DEFAULT_FAQ = [
+  { q:"Когда выйдет игра в кальмара?", a:"Игра в кальмара могла бы состояться, если бы пришли люди." },
+  { q:"Кто админ канала?", a:"Админ канала был в видео, но не выдаёт себя." },
+  { q:"Когда новое видео?", a:"Видео будет, команда старается сделать всё быстрее." },
+  { q:"Когда трек?", a:"Трек в разработке, ожидайте." },
+  { q:"Будет ли фильм?", a:"Пока не ожидается, но может потом будет." }
+];
+
+const DEFAULT_POLICY = `1. Каждый пользователь обязан указывать настоящие данные.
+2. На ложные данные аккаунт может быть заблокирован.
+3. Аккаунт может быть заблокирован за обман администрации, ложные показания, оффтоп (сообщения не по теме), оскорбление администрации, обвинение администрации без причины, ненормативная лексика, политика, нарушение действующего законодательства Республики Беларусь.
+4. Запрещается взлом аккаунтов.
+5. Администрация вправе отказать в разблокировке аккаунта.
+6. Администрация обязана быть проинструктирована.
+7. Администратор отстраняется от должности при нарушении своих правил.
+8. Администрация не имеет права разглашать личные данные пользователей и содержимое переписок.
+9. Администратор может быть снят за нарушение правил.
+10. Пользователь обязан соблюдать правила сайта и уважать других пользователей.`;
+
+/* ============================================================
+   Глобальное состояние
+   ============================================================ */
+const STATE = {
+  users: [], ranks: [], site: {}, questions: [], suggestions: [], appeals: [], news: [], logs: [],
+  me: null, view: "home"
+};
+
+/* ============================================================
+   Утилиты
+   ============================================================ */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function fmt(ts){ if(!ts) return "—"; const d=new Date(ts); return d.toLocaleString("ru-RU"); }
+function nowISO(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function toTs(local){ if(!local) return null; const t=new Date(local).getTime(); return isNaN(t)?null:t; }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200); }
+function randId(){ let s=""; for(let i=0;i<6;i++) s+=Math.floor(Math.random()*10); return s; }
+function uid(){ return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+function rankById(id){ return STATE.ranks.find(r=>r.id===id) || STATE.ranks[0]; }
+function rankOrder(id){ const r=rankById(id); return r? r.order : 999; }
+function permsOf(user){
+  if(!user) return emptyPerms();
+  if(user.id==="0") return Object.fromEntries(ALL_PERM_KEYS.map(k=>[k,true]));
+  const r = rankById(user.rankId);
+  return Object.assign(emptyPerms(), r?.perms||{});
+}
+function isAdmin(user){ return !!user && user.rankId!=="user" && rankOrder(user.rankId)>rankOrder("user"); }
+function isMain(user){ return !!user && user.id==="0"; }
+function can(user, perm){ return permsOf(user)[perm]===true; }
+
+function activeBan(user){
+  if(!user||!user.ban) return null;
+  if(user.ban.until && user.ban.until < Date.now()) return null;
+  return user.ban;
+}
+function activeRestrict(user, field){
+  if(!user||!user[field]) return null;
+  if(user[field].until && user[field].until < Date.now()) return null;
+  return user[field];
+}
+function isRestricted(user, kind){
+  if(!user) return null;
+  if(kind==="questions") return activeRestrict(user,"restrictQuestions");
+  if(kind==="suggestions") return activeRestrict(user,"restrictSuggestions");
+  if(kind==="appeals") return activeRestrict(user,"restrictAppeals");
+  return null;
+}
+
+function actorLabel(byId){
+  if(byId==="0") return "Админ 1 (Антон)";
+  if(byId==="1") return "Админ 2 (Миша)";
+  const u = STATE.users.find(x=>x.id===byId);
+  return u? ("Админ: "+u.nick) : ("Админ id "+byId);
+}
+
+async function log(action, details){
+  try{
+    const entry = { at: Date.now(), by: STATE.me?.id||null, nick: STATE.me?.nick||null, action, details: details||"" };
+    STATE.logs.unshift(entry);
+    if(STATE.logs.length>500) STATE.logs.length=500;
+    await binPut("logs", STATE.logs);
+  }catch(e){ console.warn("log fail", e); }
+}
+
+/* ============================================================
+   Загрузка / сохранение
+   ============================================================ */
+async function loadAll(){
+  const [users, ranks, site, questions, suggestions, appeals, news, logs] = await Promise.all([
+    binGet("users"), binGet("ranks"), binGet("siteContent"),
+    binGet("questions"), binGet("suggestions"), binGet("appeals"),
+    binGet("news"), binGet("logs")
+  ]);
+  STATE.users = users||[];
+  STATE.ranks = (ranks||[]).slice().sort((a,b)=>a.order-b.order);
+  STATE.site = site||{};
+  STATE.questions = questions||[];
+  STATE.suggestions = suggestions||[];
+  STATE.appeals = appeals||[];
+  STATE.news = news||[];
+  STATE.logs = logs||[];
+
+  const sid = localStorage.getItem("misha_session");
+  if(sid){
+    STATE.me = STATE.users.find(u=>u.id===sid) || null;
+    if(!STATE.me) localStorage.removeItem("misha_session");
+  }
+  if(STATE.site.siteName) document.title = STATE.site.siteName;
+  $("#brandName").innerHTML = esc(STATE.site.siteName||"Misha Support").replace(/\s+(\S+)$/," <span>$1</span>");
+}
+
+async function saveUsers(){ await binPut("users", STATE.users); }
+async function saveRanks(){ await binPut("ranks", STATE.ranks); }
+async function saveSite(){ await binPut("siteContent", STATE.site); }
+async function saveBin(name){ await binPut(name, STATE[name]); }
+
+/* ============================================================
+   Роутер / навигация
+   ============================================================ */
+const NAV = [
+  ["home","Главная"],
+  ["faq","FAQ"],
+  ["news","Новости"],
+  ["support","Поддержка"],
+  ["future","Информация для будущей администрации"],
+  ["appeal","Апелляция"],
+  ["admin","Админ-панель"]
+];
+
+function renderNav(){
+  const nav = $("#nav");
+  const items = [];
+  items.push(`<button data-go="home">Главная</button>`);
+  items.push(`<button data-go="faq">FAQ</button>`);
+  items.push(`<button data-go="news">Новости</button>`);
+  items.push(`<button data-go="support">Поддержка</button>`);
+  items.push(`<button data-go="future">Будущей администрации</button>`);
+  if(STATE.me){
+    if(activeBan(STATE.me)) items.push(`<button data-go="appeal">Апелляция</button>`);
+    if(isAdmin(STATE.me)) items.push(`<button class="primary" data-go="admin">Админ-панель</button>`);
+    items.push(`<button class="danger" id="logoutBtn">Выйти (${esc(STATE.me.nick)})</button>`);
+  } else {
+    items.push(`<button data-go="register" class="primary">Регистрация</button>`);
+    items.push(`<button data-go="login">Вход</button>`);
+  }
+  nav.innerHTML = items.join("");
+  nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ STATE.view=b.dataset.go; render(); });
+  const lo = $("#logoutBtn");
+  if(lo) lo.onclick=()=>{ localStorage.removeItem("misha_session"); STATE.me=null; toast("Вы вышли"); render(); };
+}
+
+function render(){
+  renderNav();
+  const app = $("#app");
+  const v = STATE.view;
+  if(v==="home") return app.innerHTML = viewHome();
+  if(v==="register") return app.innerHTML = viewRegister();
+  if(v==="login") return app.innerHTML = viewLogin();
+  if(v==="faq") return app.innerHTML = viewFAQ();
+  if(v==="news") return app.innerHTML = viewNews();
+  if(v==="support") return app.innerHTML = viewSupport();
+  if(v==="future") return app.innerHTML = viewFuture();
+  if(v==="appeal") return app.innerHTML = viewAppeal();
+  if(v==="admin") return app.innerHTML = viewAdmin();
+  app.innerHTML = viewHome();
+}
+
+/* ============================================================
+   Публичные экраны
+   ============================================================ */
+function noticesFor(user){
+  if(!user) return "";
+  const out = [];
+  const b = activeBan(user);
+  if(b) out.push(`<div class="notice">
+    <div class="t">⛔ Аккаунт заблокирован</div>
+    <div>Кто выдал: <b>${esc(actorLabel(b.by))}</b></div>
+    <div>Когда выдан: <b>${esc(fmt(b.from))}</b></div>
+    <div>Когда снимается: <b>${esc(b.until? fmt(b.until): "бессрочно")}</b></div>
+    <div>Причина: <b>${esc(b.reason||"—")}</b></div>
+  </div>`);
+  const rq = activeRestrict(user,"restrictQuestions");
+  if(rq) out.push(`<div class="notice"><div class="t">⛔ Запрет писать в поддержку</div>
+    <div>Кто выдал: <b>${esc(actorLabel(rq.by))}</b> · Когда: <b>${esc(fmt(rq.from))}</b> · До: <b>${esc(rq.until?fmt(rq.until):"бессрочно")}</b></div>
+    <div>Причина: <b>${esc(rq.reason||"—")}</b></div></div>`);
+  const rs = activeRestrict(user,"restrictSuggestions");
+  if(rs) out.push(`<div class="notice"><div class="t">⛔ Запрет писать предложения</div>
+    <div>Кто выдал: <b>${esc(actorLabel(rs.by))}</b> · Когда: <b>${esc(fmt(rs.from))}</b> · До: <b>${esc(rs.until?fmt(rs.until):"бессрочно")}</b></div>
+    <div>Причина: <b>${esc(rs.reason||"—")}</b></div></div>`);
+  const ra = activeRestrict(user,"restrictAppeals");
+  if(ra) out.push(`<div class="notice"><div class="t">⛔ Запрет подавать апелляцию</div>
+    <div>Кто выдал: <b>${esc(actorLabel(ra.by))}</b> · Когда: <b>${esc(fmt(ra.from))}</b> · До: <b>${esc(ra.until?fmt(ra.until):"бессрочно")}</b></div>
+    <div>Причина: <b>${esc(ra.reason||"—")}</b></div></div>`);
+  return out.join("");
+}
+
+function viewHome(){
+  const me = STATE.me;
+  return `
+  <h1>${esc(STATE.site.siteName||"Misha Support")}</h1>
+  <p class="muted">Поддержка проекта. Вопросы, предложения, новости и апелляции.</p>
+  ${me? noticesFor(me): ""}
+  ${me? `
+    <div class="card">
+      <h2>Ваш аккаунт</h2>
+      <div class="grid">
+        <div><div class="tag">Ник</div><b>${esc(me.nick)}</b></div>
+        <div><div class="tag">Юз в Telegram</div><b>${esc(me.tg||"—")}</b></div>
+        <div><div class="tag">ID аккаунта</div><b>${esc(me.id)}</b></div>
+        <div><div class="tag">Дата регистрации</div><b>${esc(fmt(me.registeredAt))}</b></div>
+        <div><div class="tag">Должность</div><b>${esc(rankById(me.rankId).name)}</b></div>
+        <div><div class="tag">Права</div><b>${isAdmin(me)? ALL_PERM_KEYS.filter(k=>permsOf(me)[k]).length+" / "+ALL_PERM_KEYS.length : "—"}</b></div>
+      </div>
+      <hr>
+      <h3>Изменить данные</h3>
+      <div class="grid">
+        <div><label>Ник</label><input id="setNick" value="${esc(me.nick)}"></div>
+        <div><label>Юз в Telegram</label><input id="setTg" value="${esc(me.tg||"")}"></div>
+        <div><label>Новый пароль (пусто — не менять)</label><input id="setPass" type="password"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="saveProfile">Сохранить</button></div>
+    </div>` : `
+    <div class="card">
+      <h2>Добро пожаловать</h2>
+      <p class="muted">Зарегистрируйтесь или войдите, чтобы писать в поддержку, подавать апелляции и читать новости.</p>
+      <div class="row">
+        <button class="primary" id="goReg">Регистрация</button>
+        <button id="goLogin">Вход</button>
+      </div>
+    </div>`}
+  <div class="card">
+    <div class="flex-between"><h2>Часто задаваемые вопросы</h2><button data-go="faq" class="btn">Все вопросы</button></div>
+    ${STATE.site.faq.map((f,i)=>`
+      <div class="acc"><button data-faq="${i}">${esc(f.q)}</button><div class="body">${esc(f.a)}</div></div>
+    `).join("")}
+  </div>
+  <div class="card">
+    <div class="flex-between"><h2>Последние новости</h2><button data-go="news" class="btn">Все новости</button></div>
+    ${STATE.news.slice(0,3).map(n=>`<div class="msg"><div class="head"><b>${esc(n.title)}</b><span>${esc(fmt(n.at))} · ${esc(n.authorNick)}</span></div><div>${esc(n.text)}</div></div>`).join("") || `<p class="muted">Пока нет новостей.</p>`}
+  </div>
+  `;
+}
+
+function policyBlock(){
+  return `
+  <div class="card">
+    <button id="policyBtn" class="btn">Политика конфиденциальности</button>
+    <div id="policyBody" class="hidden" style="margin-top:12px;white-space:pre-wrap;color:#cfcfcf">${esc(STATE.site.privacyPolicy||DEFAULT_POLICY)}</div>
+  </div>`;
+}
+
+function viewRegister(){
+  if(STATE.me) return `<div class="card">Вы уже вошли как <b>${esc(STATE.me.nick)}</b>.</div>`;
+  return `
+  <h1>Регистрация</h1>
+  ${policyBlock()}
+  <div class="card">
+    <div class="grid">
+      <div><label>Ник (уникальный)</label><input id="regNick"></div>
+      <div><label>Юз в Telegram</label><input id="regTg" placeholder="@username"></div>
+      <div><label>Пароль</label><input id="regPass" type="password"></div>
+      <div><label>Повторите пароль</label><input id="regPass2" type="password"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:#fff;cursor:pointer">
+      <input type="checkbox" id="regAgree" style="width:auto;margin-top:3px">
+      <span>Я ознакомлен(а) и согласен(на) с <b>политикой конфиденциальности</b>.</span>
+    </label>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="doReg">Зарегистрироваться</button>
+      <button id="toLogin">Уже есть аккаунт → Вход</button>
+    </div>
+  </div>`;
+}
+
+function viewLogin(){
+  if(STATE.me) return `<div class="card">Вы уже вошли как <b>${esc(STATE.me.nick)}</b>.</div>`;
+  return `
+  <h1>Вход</h1>
+  <div class="card">
+    <div class="grid">
+      <div><label>Ник</label><input id="logNick"></div>
+      <div><label>Пароль</label><input id="logPass" type="password"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="doLogin">Войти</button>
+      <button id="toReg">Нет аккаунта → Регистрация</button>
+    </div>
+  </div>`;
+}
+
+function viewFAQ(){
+  return `
+  <h1>Часто задаваемые вопросы</h1>
+  <div class="card">
+    ${STATE.site.faq.map((f,i)=>`<div class="acc"><button data-faq="${i}">${esc(f.q)}</button><div class="body">${esc(f.a)}</div></div>`).join("")}
+  </div>`;
+}
+
+function viewNews(){
+  return `
+  <h1>Новости</h1>
+  ${STATE.news.map(n=>`
+    <div class="msg">
+      <div class="head"><b>${esc(n.title)}</b><span>${esc(fmt(n.at))} · ${esc(n.authorNick)}</span></div>
+      <div>${esc(n.text)}</div>
+      ${(STATE.me && (isMain(STATE.me) || n.by===STATE.me.id))? `<div class="row" style="margin-top:8px"><button class="small danger" data-delnews="${esc(n.id)}">Удалить</button></div>`:""}
+    </div>`).join("") || `<div class="card muted">Пока нет новостей.</div>`}
+  `;
+}
+
+function viewSupport(){
+  const me = STATE.me;
+  if(!me) return `<div class="card">Войдите, чтобы писать в поддержку.</div>`;
+  const rq = isRestricted(me,"questions");
+  const rs = isRestricted(me,"suggestions");
+  return `
+  <h1>Поддержка</h1>
+  ${noticesFor(me)}
+  <div class="card">
+    <h2>Задать вопрос</h2>
+    ${rq? `<p class="muted">Вам запрещено писать в поддержку.</p>` : `
+      <label>Вопрос</label><textarea id="qText"></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="sendQ">Отправить вопрос</button></div>`}
+  </div>
+  <div class="card">
+    <h2>Предложение</h2>
+    ${rs? `<p class="muted">Вам запрещено писать предложения.</p>` : `
+      <label>Предложение</label><textarea id="sText"></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="sendS">Отправить предложение</button></div>`}
+  </div>
+  <div class="card">
+    <h2>Мои обращения</h2>
+    <h3>Вопросы</h3>
+    ${STATE.questions.filter(x=>x.by===me.id).map(q=>msgCard(q,"Вопрос")).join("")||`<p class="muted">Нет вопросов.</p>`}
+    <hr>
+    <h3>Предложения</h3>
+    ${STATE.suggestions.filter(x=>x.by===me.id).map(q=>msgCard(q,"Предложение")).join("")||`<p class="muted">Нет предложений.</p>`}
+  </div>`;
+}
+
+function msgCard(m, label){
+  return `<div class="msg">
+    <div class="head"><span>${esc(label)} · <b>${esc(m.byNick)}</b></span><span>Написано: ${esc(fmt(m.at))}</span></div>
+    <div>${esc(m.text)}</div>
+    ${m.answer? `<div class="ans"><div class="head"><span>Ответил: <b>${esc(m.answer.byNick)}</b></span><span>${esc(fmt(m.answer.at))}</span></div><div>${esc(m.answer.text)}</div></div>`:`<div class="tag" style="margin-top:6px">Ответа пока нет</div>`}
+  </div>`;
+}
+
+function viewFuture(){
+  return `
+  <h1>Информация для будущей администрации</h1>
+  <div class="card" style="white-space:pre-wrap">${esc(STATE.site.futureAdminInfo||"Раздел пока в разработке")}</div>`;
+}
+
+function viewAppeal(){
+  const me = STATE.me;
+  if(!me) return `<div class="card">Войдите, чтобы подать апелляцию.</div>`;
+  const ban = activeBan(me);
+  if(!ban) return `<div class="card">У вас нет активного наказания, апелляция недоступна.</div>`;
+  const ra = isRestricted(me,"appeals");
+  return `
+  <h1>Апелляция</h1>
+  ${noticesFor(me)}
+  <div class="card">
+    ${ra? `<p class="muted">Вам запрещено подавать апелляцию.</p>`:`
+      <label>Текст апелляции</label><textarea id="apText"></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="sendAp">Подать апелляцию</button></div>
+    `}
+  </div>
+  <div class="card">
+    <h2>Мои апелляции</h2>
+    ${STATE.appeals.filter(a=>a.by===me.id).map(a=>msgCard(a,"Апелляция")).join("")||`<p class="muted">Нет апелляций.</p>`}
+  </div>`;
+}
+
+/* ============================================================
+   Админ-панель
+   ============================================================ */
+let adminTab = "queue";
+
+function viewAdmin(){
+  const me = STATE.me;
+  if(!isAdmin(me)) return `<div class="card">Доступ только для администрации.</div>`;
+  const tabs = [
+    ["queue","Обращения"],
+    ["appeals","Апелляции"],
+    ["users","Пользователи"],
+    ["news","Новости"],
+    ["ranks","Роли и права"],
+    ["assign","Назначить админа"],
+    ["content","Изменение информации"],
+    ["logs","Логи"]
+  ];
+  return `
+  <h1>Админ-панель</h1>
+  <div class="card">
+    <div class="row">
+      ${tabs.map(([k,label])=>`<button data-tab="${k}" class="${adminTab===k?"primary":""}">${label}</button>`).join("")}
+    </div>
+    <hr>
+    ${adminContent(me)}
+  </div>`;
+}
+
+function adminContent(me){
+  if(adminTab==="queue") return adminQueue(me);
+  if(adminTab==="appeals") return adminAppeals(me);
+  if(adminTab==="users") return adminUsers(me);
+  if(adminTab==="news") return adminNews(me);
+  if(adminTab==="ranks") return adminRanks(me);
+  if(adminTab==="assign") return adminAssign(me);
+  if(adminTab==="content") return adminContentEdit(me);
+  if(adminTab==="logs") return adminLogs(me);
+  return "";
+}
+
+function adminQueue(me){
+  const canQ = can(me,"answerQuestions");
+  const canS = can(me,"answerSuggestions");
+  const block = (list, kind, canAns)=>{
+    return `
+    <h2>${kind==="q"?"Вопросы":"Предложения"}</h2>
+    ${(list.length? list: [{empty:true}]).map(x=>{
+      if(x.empty) return `<p class="muted">Пусто.</p>`;
+      return `<div class="msg">
+        <div class="head"><span>Автор: <b>${esc(x.byNick)}</b> · ID ${esc(x.by)}</span><span>${esc(fmt(x.at))}</span></div>
+        <div>${esc(x.text)}</div>
+        ${x.answer? `<div class="ans"><div class="head"><span>Ответил: <b>${esc(x.answer.byNick)}</b></span><span>${esc(fmt(x.answer.at))}</span></div><div>${esc(x.answer.text)}</div></div>`:
+          canAns? `<div class="ans"><label>Ответ</label><textarea id="ans_${esc(x.id)}"></textarea>
+            <div class="row" style="margin-top:6px"><button class="primary small" data-answer="${esc(x.id)}" data-kind="${kind}">Ответить</button></div></div>`
+          : `<div class="tag" style="margin-top:6px">Нет права отвечать</div>`}
+      </div>`;
+    }).join("")}`;
+  };
+  return block(STATE.questions,"q",canQ)+"<hr>"+block(STATE.suggestions,"s",canS);
+}
+
+function adminAppeals(me){
+  const canA = can(me,"appealReview");
+  return `
+  <h2>Апелляции</h2>
+  ${STATE.appeals.length? STATE.appeals.map(a=>{
+    const target = STATE.users.find(u=>u.id===a.by);
+    return `<div class="msg">
+      <div class="head"><span>Автор: <b>${esc(a.byNick)}</b> · ID ${esc(a.by)}</span><span>${esc(fmt(a.at))}</span></div>
+      <div>${esc(a.text)}</div>
+      ${a.answer? `<div class="ans"><div class="head"><span>Ответил: <b>${esc(a.answer.byNick)}</b></span><span>${esc(fmt(a.answer.at))}</span></div><div>${esc(a.answer.text)}</div></div>`:
+        canA? `<div class="ans">
+          <label>Ответ</label><textarea id="ans_${esc(a.id)}"></textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="primary small" data-answer="${esc(a.id)}" data-kind="a">Ответить</button>
+            <button class="small danger" data-unban="${esc(a.by)}">Разблокировать автора</button>
+          </div></div>`:`<div class="tag">Нет права разбора апелляций</div>`}
+    </div>`;
+  }).join(""): `<p class="muted">Апелляций нет.</p>`}`;
+}
+
+function adminUsers(me){
+  return `
+  <h2>Пользователи</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input id="userSearch" placeholder="Поиск по нику / юзу / ID" style="max-width:320px" oninput="filterUsers()">
+  </div>
+  <div id="usersTable">${usersTable(me)}</div>`;
+}
+
+function usersTable(me){
+  const canBan = can(me,"ban");
+  const rows = STATE.users.map(u=>{
+    const b = activeBan(u);
+    return `<tr>
+      <td><b>${esc(u.nick)}</b>${u.id==="0"?` <span class="badge green">главный</span>`:""}${u.protected?` <span class="badge">защищён</span>`:""}</td>
+      <td>${esc(u.tg||"—")}</td>
+      <td>${esc(u.id)}</td>
+      <td>${esc(rankById(u.rankId).name)}</td>
+      <td>${esc(fmt(u.registeredAt))}</td>
+      <td>${b? `<span class="badge red">бан до ${esc(b.until?fmt(b.until):"∞")}</span>`:`<span class="badge green">активен</span>`}</td>
+      <td class="row">
+        <button class="small" data-info="${esc(u.id)}">Инфо</button>
+        ${canBan && !u.protected && (isMain(me) || rankOrder(me.rankId)>rankOrder(u.rankId))? `
+          <button class="small danger" data-punish="${esc(u.id)}">Наказать</button>
+        `:""}
+      </td>
+    </tr>`;
+  }).join("");
+  return `<table><thead><tr><th>Ник</th><th>TG</th><th>ID</th><th>Ранг</th><th>Регистрация</th><th>Статус</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function adminNews(me){
+  const canPub = can(me,"publishNews");
+  return `
+  <h2>Новости</h2>
+  ${canPub? `
+    <div class="card" style="background:#060606">
+      <label>Заголовок</label><input id="newsTitle">
+      <label>Текст</label><textarea id="newsText"></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="publishNews">Опубликовать</button></div>
+    </div>`: `<p class="muted">Нет права публикации новостей.</p>`}
+  ${STATE.news.map(n=>`
+    <div class="msg">
+      <div class="head"><b>${esc(n.title)}</b><span>${esc(fmt(n.at))} · ${esc(n.authorNick)}</span></div>
+      <div>${esc(n.text)}</div>
+      ${(isMain(me)||n.by===me.id)? `<div class="row" style="margin-top:6px"><button class="small danger" data-delnews="${esc(n.id)}">Удалить</button></div>`:""}
+    </div>`).join("")}
+  `;
+}
+
+function adminRanks(me){
+  const canEditRanks = can(me,"editRanks");
+  const canEditPerms = can(me,"editPermissions");
+  return `
+  <h2>Роли и права</h2>
+  <p class="muted">Сортировка: самая низкая должность сверху, «Главный администратор» всегда внизу.</p>
+  ${STATE.ranks.slice().sort((a,b)=>a.order-b.order).map((r,i,arr)=>{
+    const isMainRank = r.id==="main";
+    const prev = arr[i-1], next = arr[i+1];
+    return `<div class="rank-item">
+      <div class="name">${esc(r.name)} <span class="tag">order ${r.order} · ${esc(r.id)}</span></div>
+      ${canEditRanks && !isMainRank? `
+        <button class="small" data-rankup="${esc(r.id)}" ${!prev||prev.id==="main"?"disabled":""}>↑</button>
+        <button class="small" data-rankdown="${esc(r.id)}" ${!next||next.id==="main"?"disabled":""}>↓</button>
+        ${r.locked? "":`<button class="small danger" data-rankdel="${esc(r.id)}">Удалить</button>`}
+      `:""}
+    </div>
+    <div style="margin:0 0 10px 12px">
+      ${canEditPerms? `<div class="perm-grid">${PERMS.map(([k,label])=>`
+        <label><input type="checkbox" data-perm="${k}" data-rank="${esc(r.id)}" ${r.perms&&r.perms[k]?"checked":""} ${isMainRank?"disabled":""}> ${esc(label)}</label>
+      `).join("")}</div>`: `<div class="tag">Права: ${ALL_PERM_KEYS.filter(k=>r.perms&&r.perms[k]).length} / ${ALL_PERM_KEYS.length}</div>`}
+    </div>`;
+  }).join("")}
+  ${canEditRanks? `
+    <hr>
+    <h3>Добавить должность</h3>
+    <div class="row">
+      <input id="newRankName" placeholder="Название" style="max-width:260px">
+      <button class="primary small" id="addRank">Добавить</button>
+    </div>`:""}
+  `;
+}
+
+function adminAssign(me){
+  if(!can(me,"assignAdmins")) return `<p class="muted">Нет права назначать администраторов.</p>`;
+  const candidates = STATE.users.filter(u=>u.id!=="0" && rankOrder(u.rankId)<=rankOrder("user"));
+  return `
+  <h2>Назначить администратора</h2>
+  <div class="card" style="background:#060606">
+    <label>Пользователь</label>
+    <select id="assignUser">
+      <option value="">— выберите —</option>
+      ${candidates.map(u=>`<option value="${esc(u.id)}">${esc(u.nick)} (id ${esc(u.id)})</option>`).join("")}
+    </select>
+    <label>Должность</label>
+    <select id="assignRank">
+      ${STATE.ranks.filter(r=>r.id!=="user"&&r.id!=="main").map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}
+    </select>
+    <div class="row" style="margin-top:8px"><button class="primary" id="doAssign">Назначить</button></div>
+  </div>
+  <h3>Текущие администраторы</h3>
+  <table><thead><tr><th>Ник</th><th>ID</th><th>Ранг</th><th></th></tr></thead><tbody>
+  ${STATE.users.filter(u=>isAdmin(u)).map(u=>`
+    <tr><td>${esc(u.nick)}</td><td>${esc(u.id)}</td><td>${esc(rankById(u.rankId).name)}</td>
+    <td>${(!u.protected && !isMain(u) && isMain(me))? `<button class="small danger" data-demote="${esc(u.id)}">Снять</button>`:""}</td></tr>
+  `).join("")}
+  </tbody></table>`;
+}
+
+function adminContentEdit(me){
+  if(!can(me,"editInfo")) return `<p class="muted">Нет права изменять информацию.</p>`;
+  return `
+  <h2>Изменение информации</h2>
+  <div class="card" style="background:#060606">
+    <label>Название сайта</label><input id="editSiteName" value="${esc(STATE.site.siteName||"")}">
+    <label>Текст «Информация для будущей администрации»</label><textarea id="editFuture">${esc(STATE.site.futureAdminInfo||"")}</textarea>
+    <label>Политика конфиденциальности</label><textarea id="editPolicy" style="min-height:160px">${esc(STATE.site.privacyPolicy||DEFAULT_POLICY)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="saveSiteTexts">Сохранить</button></div>
+  </div>
+  <h3>FAQ</h3>
+  ${STATE.site.faq.map((f,i)=>`
+    <div class="card" style="background:#060606">
+      <label>Вопрос</label><input data-faqq="${i}" value="${esc(f.q)}">
+      <label>Ответ</label><textarea data-faqa="${i}">${esc(f.a)}</textarea>
+      <div class="row" style="margin-top:6px"><button class="small danger" data-faqdel="${i}">Удалить вопрос</button></div>
+    </div>`).join("")}
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="saveFaq">Сохранить FAQ</button>
+    <button id="addFaq">Добавить вопрос</button>
+  </div>`;
+}
+
+function adminLogs(me){
+  if(!isMain(me)) return `<p class="muted">Логи доступны только главному администратору.</p>`;
+  return `
+  <h2>Логи действий</h2>
+  <table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th>Детали</th></tr></thead><tbody>
+  ${STATE.logs.map(l=>`<tr><td>${esc(fmt(l.at))}</td><td>${esc(l.nick||l.by||"—")}</td><td>${esc(l.action)}</td><td>${esc(l.details||"")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Пусто</td></tr>`}
+  </tbody></table>`;
+}
+
+/* ============================================================
+   Модалки
+   ============================================================ */
+function openModal(html){
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  root.querySelector(".modal-bg").onclick = e=>{ if(e.target.classList.contains("modal-bg")) closeModal(); };
+}
+function closeModal(){ $("#modalRoot").innerHTML = ""; }
+
+function modalPunish(userId){
+  const u = STATE.users.find(x=>x.id===userId);
+  if(!u) return;
+  openModal(`
+    <h2>Наказание: ${esc(u.nick)} <span class="tag">id ${esc(u.id)}</span></h2>
+    <label>Тип наказания</label>
+    <select id="punType">
+      <option value="ban">Блокировка аккаунта</option>
+      <option value="rq">Запрет писать в поддержку</option>
+      <option value="rs">Запрет писать предложения</option>
+      <option value="ra">Запрет подавать апелляцию</option>
+    </select>
+    <label>Действует до (пусто — бессрочно)</label>
+    <input type="datetime-local" id="punUntil">
+    <label>Причина</label>
+    <textarea id="punReason"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="punApply">Выдать</button>
+      <button id="punCancel">Отмена</button>
+    </div>
+  `);
+  $("#punCancel").onclick = closeModal;
+  $("#punApply").onclick = async ()=>{
+    const type = $("#punType").value;
+    const until = toTs($("#punUntil").value);
+    const reason = $("#punReason").value.trim();
+    if(!reason){ toast("Укажите причину"); return; }
+    const payload = { by: STATE.me.id, from: Date.now(), until, reason };
+    const fieldMap = { ban:"ban", rq:"restrictQuestions", rs:"restrictSuggestions", ra:"restrictAppeals" };
+    u[fieldMap[type]] = payload;
+    await saveUsers();
+    await log("Наказание", `${type} → ${u.nick} (id ${u.id}), причина: ${reason}`);
+    closeModal(); toast("Наказание выдано");
+    loadAll().then(()=>render());
+  };
+}
+
+function modalInfo(userId){
+  const u = STATE.users.find(x=>x.id===userId);
+  if(!u) return;
+  const b = activeBan(u);
+  const rq = activeRestrict(u,"restrictQuestions");
+  const rs = activeRestrict(u,"restrictSuggestions");
+  const ra = activeRestrict(u,"restrictAppeals");
+  openModal(`
+    <h2>Информация об аккаунте</h2>
+    <div class="grid">
+      <div><div class="tag">Ник</div><b>${esc(u.nick)}</b></div>
+      <div><div class="tag">Юз TG</div><b>${esc(u.tg||"—")}</b></div>
+      <div><div class="tag">ID аккаунта</div><b>${esc(u.id)}</b></div>
+      <div><div class="tag">Дата регистрации</div><b>${esc(fmt(u.registeredAt))}</b></div>
+      <div><div class="tag">Должность</div><b>${esc(rankById(u.rankId).name)}</b></div>
+      <div><div class="tag">Защищён</div><b>${u.protected?"да":"нет"}</b></div>
+    </div>
+    <hr>
+    ${b? `<div class="notice"><div class="t">Бан</div>Кто: ${esc(actorLabel(b.by))} · Выдан: ${esc(fmt(b.from))} · До: ${esc(b.until?fmt(b.until):"∞")}<br>Причина: ${esc(b.reason||"—")}</div>`:""}
+    ${rq? `<div class="notice"><div class="t">Запрет вопросов</div>Кто: ${esc(actorLabel(rq.by))} · Выдан: ${esc(fmt(rq.from))} · До: ${esc(rq.until?fmt(rq.until):"∞")}<br>Причина: ${esc(rq.reason||"—")}</div>`:""}
+    ${rs? `<div class="notice"><div class="t">Запрет предложений</div>Кто: ${esc(actorLabel(rs.by))} · Выдан: ${esc(fmt(rs.from))} · До: ${esc(rs.until?fmt(rs.until):"∞")}<br>Причина: ${esc(rs.reason||"—")}</div>`:""}
+    ${ra? `<div class="notice"><div class="t">Запрет апелляций</div>Кто: ${esc(actorLabel(ra.by))} · Выдан: ${esc(fmt(ra.from))} · До: ${esc(ra.until?fmt(ra.until):"∞")}<br>Причина: ${esc(ra.reason||"—")}</div>`:""}
+    <div class="row" style="margin-top:12px"><button class="primary" onclick="closeModal()">Закрыть</button></div>
+  `);
+}
+
+/* ============================================================
+   Обработчики (делегирование + привязки после render)
+   ============================================================ */
+document.addEventListener("click", async (e)=>{
+  const t = e.target.closest("[data-go],[data-faq],[data-tab],[data-answer],[data-info],[data-punish],[data-delnews],[data-rankup],[data-rankdown],[data-rankdel],[data-demote],[data-unban],[data-faqdel]");
+  if(!t) return;
+
+  if(t.dataset.go){ STATE.view = t.dataset.go; render(); return; }
+  if(t.dataset.faq!==undefined){
+    const acc = t.parentElement; acc.classList.toggle("open"); return;
+  }
+  if(t.dataset.tab){ adminTab = t.dataset.tab; render(); return; }
+  if(t.dataset.info){ modalInfo(t.dataset.info); return; }
+  if(t.dataset.punish){ modalPunish(t.dataset.punish); return; }
+  if(t.dataset.delnews){
+    const id = t.dataset.delnews;
+    const n = STATE.news.find(x=>x.id===id);
+    if(!n) return;
+    if(!(isMain(STATE.me) || n.by===STATE.me.id)) return toast("Нет прав");
+    STATE.news = STATE.news.filter(x=>x.id!==id);
+    await saveBin("news"); await log("Удаление новости", n.title); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.rankup || t.dataset.rankdown){
+    const id = t.dataset.rankup || t.dataset.rankdown;
+    const dir = t.dataset.rankup? -1 : 1;
+    const sorted = STATE.ranks.slice().sort((a,b)=>a.order-b.order);
+    const i = sorted.findIndex(r=>r.id===id);
+    const j = i+dir;
+    if(j<0||j>=sorted.length) return;
+    const a = sorted[i], b = sorted[j];
+    const tmp = a.order; a.order = b.order; b.order = tmp;
+    if(a.id==="main"||b.id==="main"){ // главный всегда последний
+      a.order = a.id==="main"? 9999 : a.order;
+      b.order = b.id==="main"? 9999 : b.order;
+    }
+    STATE.ranks = sorted.sort((x,y)=>x.order-y.order);
+    await saveRanks(); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.rankdel){
+    if(!confirm("Удалить должность? Пользователи с этой должностью станут обычными.")) return;
+    const id = t.dataset.rankdel;
+    STATE.users.forEach(u=>{ if(u.rankId===id) u.rankId="user"; });
+    STATE.ranks = STATE.ranks.filter(r=>r.id!==id);
+    await saveUsers(); await saveRanks(); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.demote){
+    const u = STATE.users.find(x=>x.id===t.dataset.demote);
+    if(!u||u.protected||isMain(u)) return;
+    u.rankId = "user";
+    await saveUsers(); await log("Снятие админа", u.nick); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.unban){
+    const u = STATE.users.find(x=>x.id===t.dataset.unban);
+    if(!u) return;
+    u.ban=null; u.restrictQuestions=null; u.restrictSuggestions=null; u.restrictAppeals=null;
+    await saveUsers(); await log("Разблокировка", u.nick); toast("Автор разблокирован"); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.faqdel!==undefined){
+    const i = +t.dataset.faqdel;
+    STATE.site.faq.splice(i,1);
+    await saveSite(); loadAll().then(()=>render()); return;
+  }
+  if(t.dataset.answer){
+    const id = t.dataset.answer;
+    const kind = t.dataset.kind; // q/s/a
+    const textEl = document.getElementById("ans_"+id);
+    const text = textEl? textEl.value.trim() : "";
+    if(!text) return toast("Введите ответ");
+    const bin = kind==="q"? "questions" : kind==="s"? "suggestions" : "appeals";
+    const arr = STATE[bin];
+    const item = arr.find(x=>x.id===id);
+    if(!item) return;
+    item.answer = { text, by: STATE.me.id, byNick: STATE.me.nick, at: Date.now() };
+    await saveBin(bin);
+    await log("Ответ", `${kind.toUpperCase()} ${id}: ${text.slice(0,60)}`);
+    toast("Ответ отправлен"); loadAll().then(()=>render()); return;
+  }
+});
+
+/* Обработчики, требующие прямых привязок после render() */
+function bindAfterRender(){
+  const policyBtn = $("#policyBtn");
+  if(policyBtn) policyBtn.onclick = ()=> $("#policyBody").classList.toggle("hidden");
+  const goReg = $("#goReg"); if(goReg) goReg.onclick=()=>{ STATE.view="register"; render(); };
+  const goLogin = $("#goLogin"); if(goLogin) goLogin.onclick=()=>{ STATE.view="login"; render(); };
+  const toLogin = $("#toLogin"); if(toLogin) toLogin.onclick=()=>{ STATE.view="login"; render(); };
+  const toReg = $("#toReg"); if(toReg) toReg.onclick=()=>{ STATE.view="register"; render(); };
+
+  const doReg = $("#doReg");
+  if(doReg) doReg.onclick = async ()=>{
+    const nick = $("#regNick").value.trim();
+    const tg = $("#regTg").value.trim();
+    const p1 = $("#regPass").value;
+    const p2 = $("#regPass2").value;
+    const agree = $("#regAgree").checked;
+    if(!nick||!tg||!p1){ return toast("Заполните все поля"); }
+    if(p1!==p2) return toast("Пароли не совпадают");
+    if(!agree) return toast("Нужно согласие с политикой");
+    if(STATE.users.some(u=>u.nick.toLowerCase()===nick.toLowerCase())) return toast("Ник занят");
+    if(STATE.users.some(u=>u.tg && u.tg.toLowerCase()===tg.toLowerCase())) return toast("Юз Telegram занят");
+    const id = randId();
+    const u = { id, nick, tg, passHash: await sha256(p1), rankId:"user", registeredAt: Date.now(),
+      ban:null, restrictQuestions:null, restrictSuggestions:null, restrictAppeals:null, protected:false };
+    STATE.users.push(u);
+    await saveUsers();
+    localStorage.setItem("misha_session", id);
+    STATE.me = u;
+    await log("Регистрация", nick);
+    toast("Вы зарегистрированы и вошли");
+    STATE.view="home"; loadAll().then(()=>render());
+  };
+
+  const doLogin = $("#doLogin");
+  if(doLogin) doLogin.onclick = async ()=>{
+    const nick = $("#logNick").value.trim();
+    const p = $("#logPass").value;
+    const u = STATE.users.find(x=>x.nick.toLowerCase()===nick.toLowerCase());
+    if(!u) return toast("Неверный ник или пароль");
+    if(await sha256(p) !== u.passHash) return toast("Неверный ник или пароль");
+    localStorage.setItem("misha_session", u.id);
+    STATE.me = u; toast("Вход выполнен");
+    STATE.view="home"; render();
+  };
+
+  const saveProfile = $("#saveProfile");
+  if(saveProfile) saveProfile.onclick = async ()=>{
+    const nick = $("#setNick").value.trim();
+    const tg = $("#setTg").value.trim();
+    const np = $("#setPass").value;
+    if(!nick) return toast("Ник не может быть пустым");
+    if(STATE.users.some(u=>u.id!==STATE.me.id && u.nick.toLowerCase()===nick.toLowerCase())) return toast("Ник занят");
+    if(tg && STATE.users.some(u=>u.id!==STATE.me.id && u.tg && u.tg.toLowerCase()===tg.toLowerCase())) return toast("Юз занят");
+    STATE.me.nick = nick; STATE.me.tg = tg || null;
+    if(np) STATE.me.passHash = await sha256(np);
+    await saveUsers(); toast("Данные сохранены"); loadAll().then(()=>render());
+  };
+
+  const sendQ = $("#sendQ");
+  if(sendQ) sendQ.onclick = async ()=>{
+    const text = $("#qText").value.trim();
+    if(!text) return toast("Введите вопрос");
+    if(isRestricted(STATE.me,"questions")) return toast("Вам запрещено писать вопросы");
+    const item = { id: uid(), by: STATE.me.id, byNick: STATE.me.nick, text, at: Date.now(), answer:null };
+    STATE.questions.unshift(item);
+    await saveBin("questions"); await log("Новый вопрос", text.slice(0,60));
+    toast("Вопрос отправлен"); loadAll().then(()=>render());
+  };
+  const sendS = $("#sendS");
+  if(sendS) sendS.onclick = async ()=>{
+    const text = $("#sText").value.trim();
+    if(!text) return toast("Введите предложение");
+    if(isRestricted(STATE.me,"suggestions")) return toast("Вам запрещено писать предложения");
+    const item = { id: uid(), by: STATE.me.id, byNick: STATE.me.nick, text, at: Date.now(), answer:null };
+    STATE.suggestions.unshift(item);
+    await saveBin("suggestions"); await log("Новое предложение", text.slice(0,60));
+    toast("Предложение отправлено"); loadAll().then(()=>render());
+  };
+  const sendAp = $("#sendAp");
+  if(sendAp) sendAp.onclick = async ()=>{
+    const text = $("#apText").value.trim();
+    if(!text) return toast("Введите текст");
+    if(isRestricted(STATE.me,"appeals")) return toast("Вам запрещено подавать апелляции");
+    const item = { id: uid(), by: STATE.me.id, byNick: STATE.me.nick, text, at: Date.now(), answer:null };
+    STATE.appeals.unshift(item);
+    await saveBin("appeals"); await log("Новая апелляция", text.slice(0,60));
+    toast("Апелляция подана"); loadAll().then(()=>render());
+  };
+
+  const addRank = $("#addRank");
+  if(addRank) addRank.onclick = async ()=>{
+    const name = $("#newRankName").value.trim();
+    if(!name) return toast("Введите название");
+    const maxOrder = Math.max(...STATE.ranks.filter(r=>r.id!=="main").map(r=>r.order), 1);
+    STATE.ranks.push({ id:"rank_"+Date.now().toString(36), name, order:maxOrder+1, locked:false, perms: emptyPerms() });
+    STATE.ranks.sort((a,b)=>a.order-b.order);
+    await saveRanks(); loadAll().then(()=>render());
+  };
+
+  document.querySelectorAll("[data-perm]").forEach(cb=>{
+    cb.onchange = async ()=>{
+      if(!isMain(STATE.me) && !can(STATE.me,"editPermissions")) return;
+      const rank = STATE.ranks.find(r=>r.id===cb.dataset.rank);
+      if(!rank||rank.id==="main") return;
+      rank.perms = rank.perms || emptyPerms();
+      rank.perms[cb.dataset.perm] = cb.checked;
+      await saveRanks(); toast("Права обновлены");
+    };
+  });
+
+  const doAssign = $("#doAssign");
+  if(doAssign) doAssign.onclick = async ()=>{
+    if(!can(STATE.me,"assignAdmins")) return;
+    const uidv = $("#assignUser").value;
+    const rid = $("#assignRank").value;
+    const u = STATE.users.find(x=>x.id===uidv);
+    if(!u||!rid) return toast("Выберите пользователя и должность");
+    if(u.id==="0") return toast("Нельзя менять главного админа");
+    u.rankId = rid;
+    await saveUsers(); await log("Назначение", `${u.nick} → ${rankById(rid).name}`);
+    toast("Назначено"); loadAll().then(()=>render());
+  };
+
+  const saveSiteTexts = $("#saveSiteTexts");
+  if(saveSiteTexts) saveSiteTexts.onclick = async ()=>{
+    if(!can(STATE.me,"editInfo")) return;
+    STATE.site.siteName = $("#editSiteName").value.trim() || "Misha Support";
+    STATE.site.futureAdminInfo = $("#editFuture").value;
+    STATE.site.privacyPolicy = $("#editPolicy").value;
+    await saveSite(); await log("Изменение информации", "siteContent"); toast("Сохранено");
+    loadAll().then(()=>render());
+  };
+  const saveFaq = $("#saveFaq");
+  if(saveFaq) saveFaq.onclick = async ()=>{
+    if(!can(STATE.me,"editInfo")) return;
+    STATE.site.faq = STATE.site.faq.map((f,i)=>({
+      q: document.querySelector(`[data-faqq="${i}"]`)?.value ?? f.q,
+      a: document.querySelector(`[data-faqa="${i}"]`)?.value ?? f.a
+    }));
+    await saveSite(); toast("FAQ сохранён"); loadAll().then(()=>render());
+  };
+  const addFaq = $("#addFaq");
+  if(addFaq) addFaq.onclick = async ()=>{
+    if(!can(STATE.me,"editInfo")) return;
+    STATE.site.faq.push({ q:"Новый вопрос", a:"Ответ" });
+    await saveSite(); loadAll().then(()=>render());
+  };
+
+  const publishNews = $("#publishNews");
+  if(publishNews) publishNews.onclick = async ()=>{
+    if(!can(STATE.me,"publishNews")) return;
+    const title = $("#newsTitle").value.trim();
+    const text = $("#newsText").value.trim();
+    if(!title||!text) return toast("Заполните заголовок и текст");
+    STATE.news.unshift({ id: uid(), title, text, by: STATE.me.id, authorNick: STATE.me.nick, at: Date.now() });
+    await saveBin("news"); await log("Публикация новости", title);
+    toast("Новость опубликована"); loadAll().then(()=>render());
+  };
+}
+
+/* Поиск пользователей */
+window.filterUsers = function(){
+  const q = ($("#userSearch")?.value||"").toLowerCase();
+  const tbody = $("#usersTable");
+  if(!tbody) return;
+  const me = STATE.me;
+  const rows = STATE.users.filter(u=>
+    !q || u.nick.toLowerCase().includes(q) || (u.tg||"").toLowerCase().includes(q) || u.id.includes(q)
+  ).map(u=>{
+    const b = activeBan(u);
+    const canBan = can(me,"ban");
+    return `<tr>
+      <td><b>${esc(u.nick)}</b>${u.id==="0"?` <span class="badge green">главный</span>`:""}${u.protected?` <span class="badge">защищён</span>`:""}</td>
+      <td>${esc(u.tg||"—")}</td>
+      <td>${esc(u.id)}</td>
+      <td>${esc(rankById(u.rankId).name)}</td>
+      <td>${esc(fmt(u.registeredAt))}</td>
+      <td>${b? `<span class="badge red">бан до ${esc(b.until?fmt(b.until):"∞")}</span>`:`<span class="badge green">активен</span>`}</td>
+      <td class="row">
+        <button class="small" data-info="${esc(u.id)}">Инфо</button>
+        ${canBan && !u.protected && (isMain(me) || rankOrder(me.rankId)>rankOrder(u.rankId))? `<button class="small danger" data-punish="${esc(u.id)}">Наказать</button>`:""}
+      </td>
+    </tr>`;
+  }).join("");
+  tbody.innerHTML = `<table><thead><tr><th>Ник</th><th>TG</th><th>ID</th><th>Ранг</th><th>Регистрация</th><th>Статус</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+};
+
+/* ============================================================
+   Старт
+   ============================================================ */
+(async function init(){
+  try{
+    await seedIfNeeded();
+    await loadAll();
+    render();
+    // повторная привязка после каждого render()
+    const origRender = render;
+    window.render = function(){ origRender(); bindAfterRender(); };
+    bindAfterRender();
+    // авто-обновление раз в 30 сек (чтобы видеть новые обращения)
+    setInterval(async ()=>{ try{ await loadAll(); window.render(); }catch(e){} }, 30000);
+  }catch(e){
+    console.error(e);
+    $("#app").innerHTML = `<div class="card"><b>Ошибка загрузки.</b><pre>${esc(e.message)}</pre>
+      <p class="muted">Проверьте, что корзины существуют и Master Key верный. Если корзины пустые — обновите страницу через 5 секунд.</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>
