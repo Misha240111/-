@@ -12,12 +12,10 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   body{background:var(--bg);color:var(--fg);min-height:100vh;font-size:14px;line-height:1.5}
-  a{color:var(--fg)}
   button{font-family:inherit;font-size:14px;cursor:pointer;border:none;background:none;color:inherit}
   input,textarea,select{font-family:inherit;font-size:14px;background:var(--bg2);border:1px solid var(--border);color:var(--fg);padding:10px 12px;border-radius:6px;width:100%;outline:none}
   input:focus,textarea:focus,select:focus{border-color:var(--fg3)}
   textarea{resize:vertical;min-height:80px}
-
   .container{max-width:1100px;margin:0 auto;padding:20px}
   .header{border-bottom:1px solid var(--border);padding:16px 0;margin-bottom:24px;position:sticky;top:0;background:rgba(0,0,0,.94);backdrop-filter:blur(6px);z-index:50}
   .header .container{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:0;padding-bottom:0}
@@ -25,7 +23,6 @@
   .logo span{background:#fff;color:#000;padding:1px 6px;margin-left:4px}
   .header-user{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
   .role-tag{font-size:11px;padding:2px 8px;border:1px solid var(--border);border-radius:10px;color:var(--fg2);text-transform:uppercase}
-
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:6px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--fg);transition:.15s}
   .btn:hover{background:#1c1c1c;border-color:var(--fg3)}
   .btn-primary{background:#fff;color:#000;border-color:#fff}
@@ -37,42 +34,35 @@
   .btn-sm{padding:5px 10px;font-size:12px}
   .btn-block{width:100%}
   .btn:disabled{opacity:.4;cursor:not-allowed}
-
   .card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
   .card h2{font-size:17px;margin-bottom:14px}
   .card h3{font-size:14px;margin-bottom:10px}
   .muted{color:var(--fg2);font-size:13px}
   .form-row{margin-bottom:12px}
   .form-row label{display:block;font-size:12px;color:var(--fg2);margin-bottom:5px}
-
   .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;flex-wrap:wrap}
   .tab{padding:9px 14px;font-size:13px;font-weight:600;color:var(--fg2);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
   .tab:hover{color:var(--fg)}
   .tab.active{color:var(--fg);border-bottom-color:#fff}
-
   .item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px}
   .item-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;flex-wrap:wrap}
   .item-author{font-weight:700;font-size:13px}
   .item-meta{font-size:12px;color:var(--fg2)}
   .item-text{font-size:14px;white-space:pre-wrap;word-break:break-word}
   .item-answer{border-top:1px dashed var(--border);margin-top:10px;padding:10px;background:rgba(255,255,255,.02);border-radius:6px}
-
   .badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
   .badge-ok{background:rgba(59,255,143,.15);color:var(--ok)}
   .badge-warn{background:rgba(255,185,59,.15);color:var(--warn)}
   .badge-danger{background:rgba(255,59,59,.15);color:var(--danger)}
-
   .check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
   .check-row input{width:16px;height:16px;margin-top:3px;flex-shrink:0}
   .check-row label{font-size:13px;cursor:pointer;margin:0}
-
   .faq-item{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg2);overflow:hidden}
   .faq-q{padding:14px 18px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
   .faq-q::after{content:'+';font-size:18px;color:var(--fg2)}
   .faq-item.open .faq-q::after{content:'−'}
   .faq-a{padding:0 18px 14px;color:var(--fg2);display:none;white-space:pre-wrap}
   .faq-item.open .faq-a{display:block}
-
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
   .modal-overlay.show{display:flex}
   .modal{background:var(--bg2);border:1px solid var(--border);border-radius:12px;max-width:720px;width:100%;max-height:88vh;display:flex;flex-direction:column}
@@ -80,35 +70,28 @@
   .modal-body{padding:20px;overflow-y:auto;font-size:13px;color:var(--fg2)}
   .modal-body p{margin-bottom:8px;color:var(--fg)}
   .modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
-
   .admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
   .admin-tile{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
   .admin-tile .name{font-weight:700;margin-bottom:4px}
   .admin-tile .id{font-size:11px;color:var(--fg3);margin-bottom:10px}
-
   .rank-row{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px}
   .rank-row .rank-name{flex:1;font-weight:700}
   .rank-row .rank-actions{display:flex;gap:4px;flex-wrap:wrap}
-
   .toast{position:fixed;bottom:20px;right:20px;background:#fff;color:#000;padding:12px 18px;border-radius:8px;font-weight:700;z-index:2000;animation:slideIn .2s ease}
   .toast.error{background:var(--danger);color:#fff}
   .toast.ok{background:var(--ok);color:#000}
   @keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-
   .loading{text-align:center;padding:60px 20px;color:var(--fg2)}
   .ban-screen{max-width:640px;margin:40px auto}
   .ban-info{background:rgba(255,59,59,.08);border:1px solid var(--danger);border-radius:8px;padding:16px;margin-bottom:16px}
   .ban-info .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,59,59,.15)}
   .ban-info .row:last-child{border-bottom:none}
-
   .info-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
   .info-row:last-child{border-bottom:none}
   .info-row span:first-child{color:var(--fg2)}
-
   .perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
   .perm-item{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px}
   .perm-item input{width:16px;height:16px}
-
   .warn-box{background:rgba(255,185,59,.1);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--warn);margin-bottom:14px}
   .empty{text-align:center;padding:36px;color:var(--fg3)}
 </style>
@@ -120,6 +103,13 @@
 <div id="modal-container"></div>
 
 <script>
+/* ============================================================
+   ЕДИНСТВЕННОЕ МЕСТО, КОТОРОЕ НУЖНО ЗАПОЛНИТЬ:
+   Вставь URL своего Cloudflare Worker (без слэша на конце).
+   Пример: 'https://misha-proxy.твой-субдомен.workers.dev'
+   ============================================================ */
+const WORKER_URL = 'PASTE_WORKER_URL_HERE';
+
 /* ============================================================
    КОНФИГ JSONBIN
    ============================================================ */
@@ -136,24 +126,48 @@ const BINS = {
 const MASTER_KEY = '$2a$10$/lKNp2cCj9lOUJxhWQ0uI./vRHpINQt.MWizWPJOnRinj62u0JIgO';
 
 /* ============================================================
-   API с цепочкой прокси + защита от затирания
+   УТИЛИТЫ
+   ============================================================ */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowISO = () => new Date().toISOString();
+const uid = (p='x') => p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const randId6 = () => {
+  let n;
+  do { n = String(Math.floor(100000+Math.random()*900000)); } while (state.users.some(u=>u.id===n));
+  return n;
+};
+async function sha256(str){
+  const buf = new TextEncoder().encode(str);
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d)) return '—';
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function isPunishmentActive(p){
+  if(!p) return false;
+  if(!p.until) return true;
+  return new Date(p.until).getTime() > Date.now();
+}
+function toast(msg, type=''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toast-container').appendChild(el);
+  setTimeout(()=>el.remove(), 3500);
+}
+
+/* ============================================================
+   API ЧЕРЕЗ WORKER
    ============================================================ */
 const DIRECT = id => `https://api.jsonbin.io/v3/b/${id}`;
-const PROXIES = {
-  corsproxy: url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-  allorigins: url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-  thingproxy: url => `https://thingproxy.freeboard.io/fetch/${url}`
-};
-
-async function fetchWithFallback(targetUrl, opts){
-  try{ const r = await fetch(targetUrl, opts); if(r && r.ok) return r; }catch(e){}
-  try{ const r = await fetch(PROXIES.corsproxy(targetUrl), opts); if(r && r.ok) return r; }catch(e){}
-  if(!opts || !opts.method || opts.method === 'GET'){
-    try{ const r = await fetch(PROXIES.allorigins(targetUrl), { headers: opts.headers }); if(r && r.ok) return r; }catch(e){}
-  }
-  try{ const r = await fetch(PROXIES.thingproxy(targetUrl), opts); if(r && r.ok) return r; }catch(e){}
-  return null;
-}
+const viaWorker = url => `${WORKER_URL}?url=${encodeURIComponent(url)}`;
 
 function unwrap(record, key){
   if(record == null) return null;
@@ -162,48 +176,52 @@ function unwrap(record, key){
   return record;
 }
 
-/* Возвращает { ok: true, data } или { ok: false } */
 async function binRead(name){
-  const target = DIRECT(BINS[name]) + '/latest';
+  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
+    console.error('WORKER_URL не задан. Вставь URL Worker в начало скрипта.');
+    return { ok:false };
+  }
   try{
-    const res = await fetchWithFallback(target, { headers: { 'X-Master-Key': MASTER_KEY } });
-    if(!res){ console.warn('Read '+name+' failed (all proxies)'); return { ok:false }; }
+    const res = await fetch(viaWorker(DIRECT(BINS[name])+'/latest'), {
+      headers: { 'X-Master-Key': MASTER_KEY }
+    });
+    if(!res.ok){ console.warn('Read '+name+' '+res.status); return { ok:false }; }
     const j = await res.json();
     return { ok:true, data: unwrap(j.record, name) };
   }catch(e){ console.warn('Read error', name, e); return { ok:false }; }
 }
 
-/* Возвращает true/false. Если readFailed[name] === true — запись запрещена. */
 const readFailed = {};
 
 async function binWrite(name, data){
+  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
+    toast('Worker не настроен — сохранить нельзя','error');
+    return false;
+  }
   if(readFailed[name]){
-    console.error('Write '+name+' blocked: read failed, refusing to overwrite');
     toast('База не прочитана — запись отменена, чтобы не затереть данные','error');
     return false;
   }
-  const target = DIRECT(BINS[name]);
   try{
-    const res = await fetchWithFallback(target, {
+    const res = await fetch(viaWorker(DIRECT(BINS[name])), {
       method:'PUT',
       headers:{ 'Content-Type':'application/json', 'X-Master-Key': MASTER_KEY },
       body: JSON.stringify(data)
     });
-    if(!res){ console.error('Write '+name+' failed (all proxies)'); return false; }
+    if(!res.ok){ console.error('Write '+name+' '+res.status); return false; }
     return true;
   }catch(e){ console.error('Write error', name, e); return false; }
 }
 
-const wrapArray = (key, arr) => ({ [key]: arr });
-
-async function saveUsers(){       return binWrite('users',       wrapArray('users',       state.users)); }
-async function saveQuestions(){   return binWrite('questions',   wrapArray('questions',   state.questions)); }
-async function saveSuggestions(){ return binWrite('suggestions', wrapArray('suggestions', state.suggestions)); }
-async function saveAppeals(){     return binWrite('appeals',     wrapArray('appeals',     state.appeals)); }
-async function saveNews(){        return binWrite('news',        wrapArray('news',        state.news)); }
-async function saveRanks(){       return binWrite('ranks',       wrapArray('ranks',       state.ranks)); }
-async function saveLogs(){        return binWrite('logs',        wrapArray('logs',        state.logs)); }
-async function saveSiteContent(){ return binWrite('siteContent', state.siteContent); }
+const wrap = (key, arr) => ({ [key]: arr });
+const saveUsers       = () => binWrite('users',       wrap('users',       state.users));
+const saveQuestions   = () => binWrite('questions',   wrap('questions',   state.questions));
+const saveSuggestions = () => binWrite('suggestions', wrap('suggestions', state.suggestions));
+const saveAppeals     = () => binWrite('appeals',     wrap('appeals',     state.appeals));
+const saveNews        = () => binWrite('news',        wrap('news',        state.news));
+const saveRanks       = () => binWrite('ranks',       wrap('ranks',       state.ranks));
+const saveLogs        = () => binWrite('logs',        wrap('logs',        state.logs));
+const saveSiteContent = () => binWrite('siteContent', state.siteContent);
 
 /* ============================================================
    СОСТОЯНИЕ
@@ -233,17 +251,10 @@ function migrateRanks(ranks){
       r.assignable = !['main_admin','main_admin_role','top_admin','user'].includes(r.id);
     }
   });
-  if(!ranks.find(r=>r.id==='main_admin_role')){
-    ranks.push({ id:'main_admin_role', name:'Главный администратор', order:4, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, changeInfo:true }, assignable:false });
-  }
-  if(!ranks.find(r=>r.id==='top_admin')){
-    ranks.push({ id:'top_admin', name:'Верхушка администрации', order:5, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, changeInfo:true, assignAdmins:true, changeRanks:true, changePermissions:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, blockInfoChange:true, publishNews:true }, assignable:false });
-  }
+  if(!ranks.find(r=>r.id==='main_admin_role')) ranks.push(DEFAULT_RANKS.find(r=>r.id==='main_admin_role'));
+  if(!ranks.find(r=>r.id==='top_admin')) ranks.push(DEFAULT_RANKS.find(r=>r.id==='top_admin'));
   const order = ['user','helper','moderator','main_admin_role','top_admin','main_admin'];
-  ranks.sort((a,b)=>{
-    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
-    return (ia<0?99:ia) - (ib<0?99:ib);
-  });
+  ranks.sort((a,b)=> (order.indexOf(a.id)<0?99:order.indexOf(a.id)) - (order.indexOf(b.id)<0?99:order.indexOf(b.id)));
   ranks.forEach((r,i)=> r.order = i+1);
   return ranks;
 }
@@ -278,16 +289,23 @@ const PERMISSIONS = [
 ];
 
 /* ============================================================
-   ЗАГРУЗКА (с защитой от затирания)
+   ЗАГРУЗКА
    ============================================================ */
 async function loadAll(){
+  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
+    $('#app').innerHTML = `<div class="container"><div class="card">
+      <h2>Нужен Worker</h2>
+      <p class="muted">В коде не задан URL Cloudflare Worker. Открой <code>index.html</code>, найди строку
+      <code>const WORKER_URL = 'PASTE_WORKER_URL_HERE';</code> и вставь туда URL своего Worker'а.</p>
+    </div></div>`;
+    return;
+  }
   try{
     const [ru, rq, rs, ra, rn, rr, rsc, rl] = await Promise.all([
       binRead('users'), binRead('questions'), binRead('suggestions'),
       binRead('appeals'), binRead('news'), binRead('ranks'),
       binRead('siteContent'), binRead('logs')
     ]);
-
     readFailed.users       = !ru.ok;
     readFailed.questions   = !rq.ok;
     readFailed.suggestions = !rs.ok;
@@ -303,43 +321,21 @@ async function loadAll(){
     state.appeals     = ra.ok  && Array.isArray(ra.data)  ? ra.data  : (ra.ok ? [] : state.appeals);
     state.news        = rn.ok  && Array.isArray(rn.data)  ? rn.data  : (rn.ok ? [] : state.news);
     state.logs        = rl.ok  && Array.isArray(rl.data)  ? rl.data  : (rl.ok ? [] : state.logs);
-
-    state.ranks = rr.ok
-      ? migrateRanks(rr.data)
-      : JSON.parse(JSON.stringify(DEFAULT_RANKS));
-
+    state.ranks       = rr.ok ? migrateRanks(rr.data) : JSON.parse(JSON.stringify(DEFAULT_RANKS));
     state.siteContent = (rsc.ok && rsc.data && typeof rsc.data==='object' && !Array.isArray(rsc.data) && Object.keys(rsc.data).length)
-      ? rsc.data
-      : JSON.parse(JSON.stringify(DEFAULT_SITE));
+      ? rsc.data : JSON.parse(JSON.stringify(DEFAULT_SITE));
 
-    // Если ранги прочитались, но пустые/не мигрировали — сохраняем (только если чтение не упало)
-    if(rr.ok && (!Array.isArray(rr.data) || !rr.data.length)){
-      await saveRanks();
-    }
-    if(rsc.ok && (!rsc.data || !Object.keys(rsc.data).length || Array.isArray(rsc.data))){
-      await saveSiteContent();
-    }
+    if(rr.ok && (!Array.isArray(rr.data) || !rr.data.length)) await saveRanks();
+    if(rsc.ok && (!rsc.data || !Object.keys(rsc.data).length || Array.isArray(rsc.data))) await saveSiteContent();
 
-    // Админы создаются, только если users прочитался успешно (иначе не рискуем перезаписывать)
     let usersChanged = false;
     if(ru.ok){
       if(!state.users.find(u=>u.id==='0')){
-        state.users.push({
-          id:'0', nickname:'Антон', tgUsername:'Talon4ick',
-          passwordHash: await sha256('31441537a'),
-          rankId:'main_admin', registeredAt: nowISO(),
-          banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null,
-          protected:true
-        });
+        state.users.push({ id:'0', nickname:'Антон', tgUsername:'Talon4ick', passwordHash:await sha256('31441537a'), rankId:'main_admin', registeredAt:nowISO(), banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null, protected:true });
         usersChanged = true;
       }
       if(!state.users.find(u=>u.id==='1')){
-        state.users.push({
-          id:'1', nickname:'Миша', tgUsername:null,
-          passwordHash: await sha256('24012011'),
-          rankId:'main_admin_role', registeredAt: nowISO(),
-          banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null
-        });
+        state.users.push({ id:'1', nickname:'Миша', tgUsername:null, passwordHash:await sha256('24012011'), rankId:'main_admin_role', registeredAt:nowISO(), banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null });
         usersChanged = true;
       }
       for(const u of state.users){
@@ -367,12 +363,7 @@ async function loadAll(){
 }
 
 async function addLog(action, details){
-  state.logs.push({
-    id: uid('l'), action, details,
-    byUserId: state.currentUser?.id || null,
-    byNickname: state.currentUser?.nickname || null,
-    createdAt: nowISO()
-  });
+  state.logs.push({ id:uid('l'), action, details, byUserId:state.currentUser?.id||null, byNickname:state.currentUser?.nickname||null, createdAt:nowISO() });
   if(state.logs.length > 500) state.logs = state.logs.slice(-500);
   await saveLogs();
 }
@@ -382,17 +373,8 @@ async function addLog(action, details){
    ============================================================ */
 const getRank = id => state.ranks.find(r=>r.id===id) || null;
 const isMainAdmin = (u=state.currentUser) => !!(u && u.id==='0');
-function isAdmin(u=state.currentUser){
-  if(!u) return false;
-  const r = getRank(u.rankId);
-  return !!(r && r.order > 1);
-}
-function hasPerm(perm){
-  if(!state.currentUser) return false;
-  if(isMainAdmin()) return true;
-  const r = getRank(state.currentUser.rankId);
-  return !!(r && r.permissions && r.permissions[perm]);
-}
+function isAdmin(u=state.currentUser){ if(!u) return false; const r = getRank(u.rankId); return !!(r && r.order > 1); }
+function hasPerm(perm){ if(!state.currentUser) return false; if(isMainAdmin()) return true; const r = getRank(state.currentUser.rankId); return !!(r && r.permissions && r.permissions[perm]); }
 const canBeRestricted = u => !!(u && u.id!=='0');
 const canAssignToRank = rank => !!(rank && rank.assignable !== false && !rank.hidden);
 
@@ -403,12 +385,10 @@ function render(){
   if(!state.ready) return;
   const u = state.currentUser;
   if(u && isPunishmentActive(u.banned)){ renderBanScreen(); return; }
-
   renderHeader();
   const tab = state.currentTab || 'home';
   const c = document.createElement('div');
   c.className = 'container';
-
   if(tab==='home')            c.innerHTML = viewHome();
   else if(tab==='login')      c.innerHTML = viewLogin();
   else if(tab==='register')   c.innerHTML = viewRegister();
@@ -421,7 +401,6 @@ function render(){
   else if(tab==='futureAdmin')c.innerHTML = viewFutureAdmin();
   else if(tab==='admin')      c.innerHTML = viewAdmin();
   else                        c.innerHTML = viewHome();
-
   $('#app').innerHTML = '';
   $('#app').appendChild(c);
   bindEvents();
@@ -429,19 +408,11 @@ function render(){
 
 function renderHeader(){
   let header = $('#site-header');
-  if(!header){
-    header = document.createElement('div');
-    header.id = 'site-header';
-    header.className = 'header';
-    document.body.insertBefore(header, $('#app'));
-  }
+  if(!header){ header = document.createElement('div'); header.id='site-header'; header.className='header'; document.body.insertBefore(header, $('#app')); }
   const u = state.currentUser;
   const siteName = state.siteContent.siteName || 'Misha Support';
   const parts = siteName.split(' ');
-  const nameHtml = parts.length>1
-    ? `${esc(parts[0])}<span>${esc(parts.slice(1).join(' '))}</span>`
-    : esc(siteName);
-
+  const nameHtml = parts.length>1 ? `${esc(parts[0])}<span>${esc(parts.slice(1).join(' '))}</span>` : esc(siteName);
   let userHtml = '';
   if(u){
     const r = getRank(u.rankId);
@@ -452,35 +423,34 @@ function renderHeader(){
       <button class="btn btn-sm" data-nav="profile">Профиль</button>
       <button class="btn btn-sm" id="btn-logout">Выйти</button>
     </div>`;
-  }else{
+  } else {
     userHtml = `<div class="header-user">
       <button class="btn btn-sm" data-nav="login">Войти</button>
       <button class="btn btn-sm btn-primary" data-nav="register">Регистрация</button>
     </div>`;
   }
-
   header.innerHTML = `<div class="container"><div class="logo" data-nav="home">${nameHtml}</div>${userHtml}</div>`;
 }
 
 function navTabs(active){
   const tabs = [
-    { id:'home',        label:'Главная' },
-    { id:'news',        label:'Новости' },
-    { id:'faq',         label:'FAQ' },
+    { id:'home', label:'Главная' },
+    { id:'news', label:'Новости' },
+    { id:'faq', label:'FAQ' },
     { id:'futureAdmin', label:'Будущей администрации' }
   ];
   if(state.currentUser){
-    tabs.push({ id:'questions',   label:'Вопросы' });
+    tabs.push({ id:'questions', label:'Вопросы' });
     tabs.push({ id:'suggestions', label:'Предложения' });
     if(isPunishmentActive(state.currentUser.banned)) tabs.push({ id:'appeals', label:'Апелляции' });
-    tabs.push({ id:'profile',     label:'Профиль' });
+    tabs.push({ id:'profile', label:'Профиль' });
   }
   if(isAdmin()) tabs.push({ id:'admin', label:'Админка' });
   return `<div class="tabs">${tabs.map(t=>`<div class="tab ${t.id===active?'active':''}" data-nav="${t.id}">${esc(t.label)}</div>`).join('')}</div>`;
 }
 
 /* ============================================================
-   ПУБЛИЧНЫЕ ЭКРАНЫ
+   ЭКРАНЫ
    ============================================================ */
 function viewHome(){
   const faq = state.siteContent.faq || [];
@@ -576,12 +546,11 @@ function viewQuestions(){
     ${navTabs('questions')}
     <div class="card">
       <h2>Вопросы</h2>
-      ${blocked
-        ? `<div class="warn-box">Запрещено писать вопросы до ${fmtDate(u.supportBlocked.until)}. Причина: ${esc(u.supportBlocked.reason)}</div>`
-        : `<form id="form-question" style="margin-bottom:20px">
-            <div class="form-row"><label>Ваш вопрос</label><textarea name="text" required></textarea></div>
-            <button class="btn btn-primary" type="submit">Отправить</button>
-          </form>`}
+      ${blocked ? `<div class="warn-box">Запрещено писать вопросы до ${fmtDate(u.supportBlocked.until)}. Причина: ${esc(u.supportBlocked.reason)}</div>` :
+        `<form id="form-question" style="margin-bottom:20px">
+          <div class="form-row"><label>Ваш вопрос</label><textarea name="text" required></textarea></div>
+          <button class="btn btn-primary" type="submit">Отправить</button>
+        </form>`}
       ${list.length ? list.slice().reverse().map(q=>`
         <div class="item">
           <div class="item-header">
@@ -611,12 +580,11 @@ function viewSuggestions(){
     ${navTabs('suggestions')}
     <div class="card">
       <h2>Предложения</h2>
-      ${blocked
-        ? `<div class="warn-box">Запрещено писать предложения до ${fmtDate(u.suggestionsBlocked.until)}. Причина: ${esc(u.suggestionsBlocked.reason)}</div>`
-        : `<form id="form-suggestion" style="margin-bottom:20px">
-            <div class="form-row"><label>Ваше предложение</label><textarea name="text" required></textarea></div>
-            <button class="btn btn-primary" type="submit">Отправить</button>
-          </form>`}
+      ${blocked ? `<div class="warn-box">Запрещено писать предложения до ${fmtDate(u.suggestionsBlocked.until)}. Причина: ${esc(u.suggestionsBlocked.reason)}</div>` :
+        `<form id="form-suggestion" style="margin-bottom:20px">
+          <div class="form-row"><label>Ваше предложение</label><textarea name="text" required></textarea></div>
+          <button class="btn btn-primary" type="submit">Отправить</button>
+        </form>`}
       ${list.length ? list.slice().reverse().map(s=>`
         <div class="item">
           <div class="item-header">
@@ -647,11 +615,7 @@ function viewAppeals(){
     ${navTabs('appeals')}
     <div class="card">
       <h2>Апелляции</h2>
-      ${banned && !blocked ? `
-        <form id="form-appeal" style="margin-bottom:20px">
-          <div class="form-row"><label>Ваша апелляция</label><textarea name="text" required></textarea></div>
-          <button class="btn btn-primary" type="submit">Подать</button>
-        </form>` : ''}
+      ${banned && !blocked ? `<form id="form-appeal" style="margin-bottom:20px"><div class="form-row"><label>Ваша апелляция</label><textarea name="text" required></textarea></div><button class="btn btn-primary" type="submit">Подать</button></form>` : ''}
       ${banned && blocked ? `<div class="warn-box">Запрещено подавать апелляцию до ${fmtDate(u.appealBlocked.until)}. Причина: ${esc(u.appealBlocked.reason)}</div>` : ''}
       ${!banned && !canAnswer ? `<div class="warn-box">Подать апелляцию может только забаненный.</div>` : ''}
       ${list.length ? list.slice().reverse().map(a=>`
@@ -724,9 +688,6 @@ function viewFutureAdmin(){
     </div>`;
 }
 
-/* ============================================================
-   АДМИНКА
-   ============================================================ */
 function viewAdmin(){
   const tabs = [
     { id:'questions',   label:'Вопросы',        perm:'answerQuestions' },
@@ -740,16 +701,12 @@ function viewAdmin(){
     { id:'logs',        label:'Логи',           perm:null, mainOnly:true }
   ];
   const allowed = tabs.filter(t => isMainAdmin() || (!t.mainOnly && hasPerm(t.perm)));
-  const active = (state.adminTab && allowed.find(t=>t.id===state.adminTab))
-    ? state.adminTab : (allowed[0]?.id || '');
-
+  const active = (state.adminTab && allowed.find(t=>t.id===state.adminTab)) ? state.adminTab : (allowed[0]?.id || '');
   return `
     ${navTabs('admin')}
     <div class="card">
       <h2>Админ-панель</h2>
-      <div class="tabs">
-        ${allowed.map(t=>`<div class="tab ${t.id===active?'active':''}" data-admin-tab="${t.id}">${esc(t.label)}</div>`).join('')}
-      </div>
+      <div class="tabs">${allowed.map(t=>`<div class="tab ${t.id===active?'active':''}" data-admin-tab="${t.id}">${esc(t.label)}</div>`).join('')}</div>
       <div id="admin-content">${renderAdminContent(active)}</div>
     </div>`;
 }
@@ -891,7 +848,7 @@ function adminRanks(){
       const isFixed = r.id==='main_admin' || r.id==='top_admin' || r.id==='main_admin_role';
       return `
         <div class="rank-row">
-          <div class="rank-name">${esc(r.name)} ${r.hidden?'<span class="muted" style="font-size:11px">(скрытый)</span>':''} ${!r.assignable && !r.hidden?'<span class="muted" style="font-size:11px">(не назначается)</span>':''}</div>
+          <div class="rank-name">${esc(r.name)} ${r.hidden?'<span class="muted" style="font-size:11px">(скрытый)</span>':''} ${(!r.assignable && !r.hidden)?'<span class="muted" style="font-size:11px">(не назначается)</span>':''}</div>
           <div class="muted">#${r.order}</div>
           <div class="rank-actions">
             <button class="btn btn-sm" data-rank-up="${esc(r.id)}" ${i===0?'disabled':''}>↑</button>
@@ -909,15 +866,10 @@ function adminRanks(){
 }
 
 function adminAssign(){
-  return `<p class="muted" style="margin-bottom:14px">
-    На «Главный администратор» и «Верхушку администрации» назначать нельзя — они закреплены за ключевыми лицами.
-  </p>
+  return `<p class="muted" style="margin-bottom:14px">На «Главный администратор» и «Верхушку администрации» назначать нельзя.</p>
     ${state.users.map(u=>{
       const r = getRank(u.rankId);
-      const assignableRanks = state.ranks
-        .slice()
-        .sort((a,b)=>a.order-b.order)
-        .filter(rk => canAssignToRank(rk));
+      const assignableRanks = state.ranks.slice().sort((a,b)=>a.order-b.order).filter(rk => canAssignToRank(rk));
       return `
         <div class="item">
           <div class="item-header">
@@ -926,9 +878,7 @@ function adminAssign(){
               <div class="item-meta">Роль: ${esc(r?r.name:'—')}</div>
             </div>
             <select data-assign-rank="${esc(u.id)}" ${u.id==='0'?'disabled':''} style="max-width:260px">
-              ${assignableRanks.map(rk=>`
-                <option value="${esc(rk.id)}" ${rk.id===u.rankId?'selected':''}>${esc(rk.name)}</option>
-              `).join('')}
+              ${assignableRanks.map(rk=>`<option value="${esc(rk.id)}" ${rk.id===u.rankId?'selected':''}>${esc(rk.name)}</option>`).join('')}
             </select>
           </div>
         </div>`;
@@ -955,15 +905,10 @@ function renderBanScreen(){
   const blocked = isPunishmentActive(u.appealBlocked);
   const myAppeals = state.appeals.filter(a=>a.userId===u.id);
   const lastAppeal = myAppeals[myAppeals.length-1];
-
   let appealHtml = '';
-  if(blocked){
-    appealHtml = `<div class="warn-box">Подача апелляции запрещена до ${fmtDate(u.appealBlocked.until)}.</div>`;
-  }else if(lastAppeal && lastAppeal.status==='pending'){
-    appealHtml = `<div class="warn-box">Апелляция на рассмотрении.</div>`;
-  }else{
-    appealHtml = `<form id="form-appeal"><div class="form-row"><label>Апелляция</label><textarea name="text" required></textarea></div><button class="btn btn-primary" type="submit">Подать</button></form>`;
-  }
+  if(blocked) appealHtml = `<div class="warn-box">Подача апелляции запрещена до ${fmtDate(u.appealBlocked.until)}.</div>`;
+  else if(lastAppeal && lastAppeal.status==='pending') appealHtml = `<div class="warn-box">Апелляция на рассмотрении.</div>`;
+  else appealHtml = `<form id="form-appeal"><div class="form-row"><label>Апелляция</label><textarea name="text" required></textarea></div><button class="btn btn-primary" type="submit">Подать</button></form>`;
 
   $('#app').innerHTML = `
     <div class="container">
@@ -986,8 +931,10 @@ function renderBanScreen(){
   const fa = $('#form-appeal');
   if(fa) fa.onsubmit = async (e)=>{
     e.preventDefault();
-    state.appeals.push({ id:uid('a'), userId:u.id, nickname:u.nickname, text:fa.text.value.trim(), createdAt:nowISO(), answered:false, status:'pending' });
-    await saveAppeals();
+    const a = { id:uid('a'), userId:u.id, nickname:u.nickname, text:fa.text.value.trim(), createdAt:nowISO(), answered:false, status:'pending' };
+    state.appeals.push(a);
+    const ok = await saveAppeals();
+    if(!ok){ state.appeals = state.appeals.filter(x=>x.id!==a.id); return toast('Не удалось подать апелляцию','error'); }
     await addLog('appeal', `Апелляция от ${u.nickname}`);
     toast('Апелляция подана','ok');
     render();
@@ -1013,10 +960,7 @@ function bindEvents(){
   const lo = $('#btn-logout');
   if(lo) lo.onclick = ()=>{ localStorage.removeItem('ms_user_id'); state.currentUser=null; state.currentTab='login'; render(); };
 
-  $$('.faq-item').forEach(item=>{
-    const q = $('.faq-q', item);
-    if(q) q.onclick = ()=> item.classList.toggle('open');
-  });
+  $$('.faq-item').forEach(item=>{ const q = $('.faq-q', item); if(q) q.onclick = ()=> item.classList.toggle('open'); });
 
   const op = $('#open-policy');
   if(op) op.onclick = (e)=>{ e.preventDefault(); showPolicyModal(); };
@@ -1048,7 +992,7 @@ function bindEvents(){
     const user = { id:randId6(), nickname:nick, tgUsername:tg, passwordHash:await sha256(fr.password.value), rankId:'user', registeredAt:nowISO(), banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null };
     state.users.push(user);
     const ok = await saveUsers();
-    if(!ok){ state.users = state.users.filter(x=>x.id!==user.id); return toast('Не удалось сохранить аккаунт. Попробуйте позже.','error'); }
+    if(!ok){ state.users = state.users.filter(x=>x.id!==user.id); return toast('Не удалось сохранить аккаунт','error'); }
     await addLog('register', `Новый пользователь ${nick} (ID ${user.id})`);
     state.currentUser = user;
     localStorage.setItem('ms_user_id', user.id);
@@ -1068,7 +1012,7 @@ function bindEvents(){
     u.tgUsername = fp.tgUsername.value.trim();
     if(fp.password.value) u.passwordHash = await sha256(fp.password.value);
     const ok = await saveUsers();
-    if(!ok){ Object.assign(u, old); return toast('Не удалось сохранить изменения','error'); }
+    if(!ok){ Object.assign(u, old); return toast('Не удалось сохранить','error'); }
     toast('Сохранено','ok');
     render();
   };
@@ -1109,10 +1053,7 @@ function bindEvents(){
       const item = arr.find(x=>x.id===id);
       if(!item) return;
       const old = { answered:item.answered, answerText:item.answerText, answeredBy:item.answeredBy, answeredAt:item.answeredAt };
-      item.answered = true;
-      item.answerText = text;
-      item.answeredBy = state.currentUser.nickname;
-      item.answeredAt = nowISO();
+      item.answered = true; item.answerText = text; item.answeredBy = state.currentUser.nickname; item.answeredAt = nowISO();
       const ok = type==='question' ? await saveQuestions() : await saveSuggestions();
       if(!ok){ Object.assign(item, old); return toast('Не удалось сохранить ответ','error'); }
       await addLog('answer', `${type} ${id}`);
@@ -1130,17 +1071,11 @@ function bindEvents(){
       const a = state.appeals.find(x=>x.id===id);
       if(!a) return;
       const old = { answered:a.answered, answerText:a.answerText, answeredBy:a.answeredBy, answeredAt:a.answeredAt, status:a.status };
-      a.answered = true;
-      a.answerText = text;
-      a.answeredBy = state.currentUser.nickname;
-      a.answeredAt = nowISO();
+      a.answered = true; a.answerText = text; a.answeredBy = state.currentUser.nickname; a.answeredAt = nowISO();
       a.status = decision==='approve' ? 'approved' : 'rejected';
-      if(decision==='approve'){
-        const target = state.users.find(u=>u.id===a.userId);
-        if(target){ target.banned = null; await saveUsers(); }
-      }
+      if(decision==='approve'){ const target = state.users.find(u=>u.id===a.userId); if(target){ target.banned = null; await saveUsers(); } }
       const ok = await saveAppeals();
-      if(!ok){ Object.assign(a, old); return toast('Не удалось сохранить ответ','error'); }
+      if(!ok){ Object.assign(a, old); return toast('Не удалось сохранить','error'); }
       await addLog('appeal-review', `${id} → ${a.status}`);
       toast('Готово','ok');
       render();
@@ -1171,9 +1106,7 @@ function bindEvents(){
     };
   });
 
-  $$('[data-admin-tab]').forEach(tab=>{
-    tab.onclick = ()=>{ state.adminTab = tab.dataset.adminTab; render(); };
-  });
+  $$('[data-admin-tab]').forEach(tab=>{ tab.onclick = ()=>{ state.adminTab = tab.dataset.adminTab; render(); }; });
 
   $$('[data-view-user]').forEach(btn=> btn.onclick = ()=> showUserInfo(btn.dataset.viewUser));
   $$('[data-ban-user]').forEach(btn=> btn.onclick = ()=> showBanDialog(btn.dataset.banUser));
@@ -1191,9 +1124,7 @@ function bindEvents(){
       </div>`);
     bindRemoveFaq();
   };
-  function bindRemoveFaq(){
-    $$('[data-remove-faq]').forEach(b=> b.onclick = ()=> b.closest('[data-faq-row]').remove());
-  }
+  function bindRemoveFaq(){ $$('[data-remove-faq]').forEach(b=> b.onclick = ()=> b.closest('[data-faq-row]').remove()); }
   bindRemoveFaq();
 
   const fi = $('#form-info');
@@ -1213,9 +1144,8 @@ function bindEvents(){
       i++;
     }
     sc.faq = newFaq;
-    state.siteContent = sc;
     const ok = await saveSiteContent();
-    if(!ok){ state.siteContent = old; return toast('Не удалось сохранить информацию','error'); }
+    if(!ok){ state.siteContent = old; return toast('Не удалось сохранить','error'); }
     await addLog('change-info', 'siteContent');
     toast('Сохранено','ok');
     render();
@@ -1231,10 +1161,11 @@ function bindEvents(){
     e.preventDefault();
     const name = far.name.value.trim();
     if(!name) return;
-    state.ranks.push({ id:uid('r'), name, order:Math.max(...state.ranks.map(r=>r.order))+1, permissions:{}, assignable:true });
+    const r = { id:uid('r'), name, order:Math.max(...state.ranks.map(x=>x.order))+1, permissions:{}, assignable:true };
+    state.ranks.push(r);
     normalizeRanks();
     const ok = await saveRanks();
-    if(!ok){ state.ranks = state.ranks.filter(r=>r.name!==name); return toast('Не удалось добавить ранг','error'); }
+    if(!ok){ state.ranks = state.ranks.filter(x=>x.id!==r.id); return toast('Не удалось добавить','error'); }
     render();
   };
 
@@ -1244,20 +1175,17 @@ function bindEvents(){
       if(!u || u.id==='0') return;
       const rank = getRank(sel.value);
       if(!canAssignToRank(rank)){ toast('На эту должность назначать нельзя','error'); sel.value = u.rankId; return; }
-      const oldRank = u.rankId;
+      const old = u.rankId;
       u.rankId = sel.value;
       const ok = await saveUsers();
-      if(!ok){ u.rankId = oldRank; sel.value = oldRank; return toast('Не удалось назначить','error'); }
+      if(!ok){ u.rankId = old; sel.value = old; return toast('Не удалось назначить','error'); }
       await addLog('assign', `${u.nickname} → ${sel.value}`);
       render();
     };
   });
 }
 
-function normalizeRanks(){
-  state.ranks.sort((a,b)=>a.order-b.order);
-  state.ranks.forEach((r,i)=> r.order = i+1);
-}
+function normalizeRanks(){ state.ranks.sort((a,b)=>a.order-b.order); state.ranks.forEach((r,i)=> r.order = i+1); }
 
 async function moveRank(id, dir){
   const ranks = state.ranks.slice().sort((a,b)=>a.order-b.order);
@@ -1278,18 +1206,16 @@ async function moveRank(id, dir){
 async function deleteRank(id){
   const r = getRank(id);
   if(!r) return;
-  if(['main_admin','main_admin_role','top_admin','user'].includes(id)){
-    return toast('Эту должность удалять нельзя','error');
-  }
+  if(['main_admin','main_admin_role','top_admin','user'].includes(id)) return toast('Эту должность удалять нельзя','error');
   if(!confirm('Удалить должность? Пользователи с ней станут обычными.')) return;
-  const snapRanks = JSON.parse(JSON.stringify(state.ranks));
-  const snapUsers = JSON.parse(JSON.stringify(state.users));
+  const snapR = JSON.parse(JSON.stringify(state.ranks));
+  const snapU = JSON.parse(JSON.stringify(state.users));
   state.ranks = state.ranks.filter(x=>x.id!==id);
   state.users.forEach(u=>{ if(u.rankId===id) u.rankId='user'; });
   normalizeRanks();
   const ok1 = await saveRanks();
   const ok2 = ok1 ? await saveUsers() : false;
-  if(!ok1 || !ok2){ state.ranks = snapRanks; state.users = snapUsers; return toast('Не удалось удалить','error'); }
+  if(!ok1 || !ok2){ state.ranks = snapR; state.users = snapU; return toast('Не удалось удалить','error'); }
   render();
 }
 
@@ -1332,9 +1258,7 @@ function showRankPerms(id){
   };
 }
 
-function handleModalClick(e){
-  if(e.target.matches('[data-close-modal]') || e.target.classList.contains('modal-overlay')) closeModal();
-}
+function handleModalClick(e){ if(e.target.matches('[data-close-modal]') || e.target.classList.contains('modal-overlay')) closeModal(); }
 function closeModal(){ $('#modal-container').innerHTML = ''; }
 
 function showUserInfo(id){
@@ -1406,10 +1330,7 @@ function showBlockDialog(id){
       <div class="modal">
         <div class="modal-header"><h3>Ограничение: ${esc(u.nickname)}</h3><button class="btn btn-sm" data-close-modal>×</button></div>
         <div class="modal-body">
-          <div class="form-row">
-            <label>Тип</label>
-            <select id="block-type">${opts.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('')}</select>
-          </div>
+          <div class="form-row"><label>Тип</label><select id="block-type">${opts.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('')}</select></div>
           <div class="form-row"><label>До какого числа</label><input type="datetime-local" id="block-until" required></div>
           <div class="form-row"><label>Причина</label><textarea id="block-reason" required></textarea></div>
         </div>
