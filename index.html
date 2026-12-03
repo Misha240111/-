@@ -104,28 +104,6 @@
 
 <script>
 /* ============================================================
-   ЕДИНСТВЕННОЕ МЕСТО, КОТОРОЕ НУЖНО ЗАПОЛНИТЬ:
-   Вставь URL своего Cloudflare Worker (без слэша на конце).
-   Пример: 'https://misha-proxy.твой-субдомен.workers.dev'
-   ============================================================ */
-const WORKER_URL = 'PASTE_WORKER_URL_HERE';
-
-/* ============================================================
-   КОНФИГ JSONBIN
-   ============================================================ */
-const BINS = {
-  users:       '6b10775a9ae09061bb92c90c',
-  suggestions: '6b1077af75de94618d3e7580',
-  questions:   '6b1077e29ae09061bb92ca6f',
-  appeals:     '6b10783c9ae09061bb92cb58',
-  news:        '6b10786c75de94618d3e7755',
-  ranks:       '6b10789975de94618d3e779d',
-  siteContent: '6b1078dc9ae09061bb92ccbe',
-  logs:        '6b10790b9ae09061bb92cd4c'
-};
-const MASTER_KEY = '$2a$10$/lKNp2cCj9lOUJxhWQ0uI./vRHpINQt.MWizWPJOnRinj62u0JIgO';
-
-/* ============================================================
    УТИЛИТЫ
    ============================================================ */
 const $  = (s,r=document)=>r.querySelector(s);
@@ -164,23 +142,41 @@ function toast(msg, type=''){
 }
 
 /* ============================================================
-   API ЧЕРЕЗ WORKER
+   WORKER URL (спрашивается один раз, хранится в localStorage)
    ============================================================ */
-const DIRECT = id => `https://api.jsonbin.io/v3/b/${id}`;
-const viaWorker = url => `${WORKER_URL}?url=${encodeURIComponent(url)}`;
+const WORKER_KEY = 'ms_worker_url';
+function getWorkerUrl(){ return localStorage.getItem(WORKER_KEY) || ''; }
+function setWorkerUrl(url){ localStorage.setItem(WORKER_KEY, url.replace(/\/+$/,'')); }
 
+/* ============================================================
+   КОНФИГ JSONBIN
+   ============================================================ */
+const BINS = {
+  users:       '6b10775a9ae09061bb92c90c',
+  suggestions: '6b1077af75de94618d3e7580',
+  questions:   '6b1077e29ae09061bb92ca6f',
+  appeals:     '6b10783c9ae09061bb92cb58',
+  news:        '6b10786c75de94618d3e7755',
+  ranks:       '6b10789975de94618d3e779d',
+  siteContent: '6b1078dc9ae09061bb92ccbe',
+  logs:        '6b10790b9ae09061bb92cd4c'
+};
+const MASTER_KEY = '$2a$10$/lKNp2cCj9lOUJxhWQ0uI./vRHpINQt.MWizWPJOnRinj62u0JIgO';
+
+const DIRECT = id => `https://api.jsonbin.io/v3/b/${id}`;
+const viaWorker = url => `${getWorkerUrl()}?url=${encodeURIComponent(url)}`;
+
+/* ============================================================
+   API
+   ============================================================ */
 function unwrap(record, key){
   if(record == null) return null;
   if(Array.isArray(record)) return record;
   if(typeof record === 'object' && key && key in record) return record[key];
   return record;
 }
-
 async function binRead(name){
-  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
-    console.error('WORKER_URL не задан. Вставь URL Worker в начало скрипта.');
-    return { ok:false };
-  }
+  if(!getWorkerUrl()) return { ok:false };
   try{
     const res = await fetch(viaWorker(DIRECT(BINS[name])+'/latest'), {
       headers: { 'X-Master-Key': MASTER_KEY }
@@ -190,18 +186,10 @@ async function binRead(name){
     return { ok:true, data: unwrap(j.record, name) };
   }catch(e){ console.warn('Read error', name, e); return { ok:false }; }
 }
-
 const readFailed = {};
-
 async function binWrite(name, data){
-  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
-    toast('Worker не настроен — сохранить нельзя','error');
-    return false;
-  }
-  if(readFailed[name]){
-    toast('База не прочитана — запись отменена, чтобы не затереть данные','error');
-    return false;
-  }
+  if(!getWorkerUrl()){ toast('Worker не настроен','error'); return false; }
+  if(readFailed[name]){ toast('База не прочитана — запись отменена','error'); return false; }
   try{
     const res = await fetch(viaWorker(DIRECT(BINS[name])), {
       method:'PUT',
@@ -212,7 +200,6 @@ async function binWrite(name, data){
     return true;
   }catch(e){ console.error('Write error', name, e); return false; }
 }
-
 const wrap = (key, arr) => ({ [key]: arr });
 const saveUsers       = () => binWrite('users',       wrap('users',       state.users));
 const saveQuestions   = () => binWrite('questions',   wrap('questions',   state.questions));
@@ -247,12 +234,10 @@ function migrateRanks(ranks){
     if(r.id==='admin_2'){ r.id='main_admin_role'; r.name='Главный администратор'; r.assignable=false; }
     if(r.id==='main_admin'){ r.name='Служебный (Антон)'; r.assignable=false; r.hidden=true; }
     if(r.id==='top_admin'){ r.name='Верхушка администрации'; r.assignable=false; }
-    if(typeof r.assignable === 'undefined'){
-      r.assignable = !['main_admin','main_admin_role','top_admin','user'].includes(r.id);
-    }
+    if(typeof r.assignable === 'undefined') r.assignable = !['main_admin','main_admin_role','top_admin','user'].includes(r.id);
   });
-  if(!ranks.find(r=>r.id==='main_admin_role')) ranks.push(DEFAULT_RANKS.find(r=>r.id==='main_admin_role'));
-  if(!ranks.find(r=>r.id==='top_admin')) ranks.push(DEFAULT_RANKS.find(r=>r.id==='top_admin'));
+  if(!ranks.find(r=>r.id==='main_admin_role')) ranks.push(JSON.parse(JSON.stringify(DEFAULT_RANKS.find(r=>r.id==='main_admin_role'))));
+  if(!ranks.find(r=>r.id==='top_admin')) ranks.push(JSON.parse(JSON.stringify(DEFAULT_RANKS.find(r=>r.id==='top_admin'))));
   const order = ['user','helper','moderator','main_admin_role','top_admin','main_admin'];
   ranks.sort((a,b)=> (order.indexOf(a.id)<0?99:order.indexOf(a.id)) - (order.indexOf(b.id)<0?99:order.indexOf(b.id)));
   ranks.forEach((r,i)=> r.order = i+1);
@@ -292,14 +277,7 @@ const PERMISSIONS = [
    ЗАГРУЗКА
    ============================================================ */
 async function loadAll(){
-  if(!WORKER_URL || WORKER_URL.includes('PASTE_WORKER_URL_HERE')){
-    $('#app').innerHTML = `<div class="container"><div class="card">
-      <h2>Нужен Worker</h2>
-      <p class="muted">В коде не задан URL Cloudflare Worker. Открой <code>index.html</code>, найди строку
-      <code>const WORKER_URL = 'PASTE_WORKER_URL_HERE';</code> и вставь туда URL своего Worker'а.</p>
-    </div></div>`;
-    return;
-  }
+  if(!getWorkerUrl()){ renderSetup(); return; }
   try{
     const [ru, rq, rs, ra, rn, rr, rsc, rl] = await Promise.all([
       binRead('users'), binRead('questions'), binRead('suggestions'),
@@ -348,10 +326,7 @@ async function loadAll(){
     }
 
     const savedId = localStorage.getItem('ms_user_id');
-    if(savedId && ru.ok){
-      const u = state.users.find(x=>x.id===savedId);
-      if(u) state.currentUser = u;
-    }
+    if(savedId && ru.ok){ const u = state.users.find(x=>x.id===savedId); if(u) state.currentUser = u; }
 
     state.ready = true;
     state.currentTab = state.currentUser ? 'home' : 'login';
@@ -377,6 +352,83 @@ function isAdmin(u=state.currentUser){ if(!u) return false; const r = getRank(u.
 function hasPerm(perm){ if(!state.currentUser) return false; if(isMainAdmin()) return true; const r = getRank(state.currentUser.rankId); return !!(r && r.permissions && r.permissions[perm]); }
 const canBeRestricted = u => !!(u && u.id!=='0');
 const canAssignToRank = rank => !!(rank && rank.assignable !== false && !rank.hidden);
+
+/* ============================================================
+   ЭКРАН НАСТРОЙКИ WORKER
+   ============================================================ */
+function renderSetup(){
+  $('#app').innerHTML = `
+    <div class="container" style="max-width:640px">
+      <div class="card">
+        <h2>Настройка</h2>
+        <p class="muted" style="margin-bottom:14px">
+          Введите URL вашего Cloudflare Worker. Он нужен, чтобы сайт мог сохранять данные в JSONBin
+          (напрямую браузер блокирует такие запросы). Вводится один раз — потом сохранится.
+        </p>
+        <div class="form-row">
+          <label>URL Worker</label>
+          <input id="worker-input" placeholder="https://misha-proxy.что-то.workers.dev">
+        </div>
+        <div class="row" style="display:flex;gap:8px">
+          <button class="btn btn-primary" id="save-worker">Сохранить</button>
+          <button class="btn" id="test-worker">Проверить</button>
+        </div>
+        <p class="muted" style="margin-top:14px">
+          Где взять: создайте Worker на <a href="https://dash.cloudflare.com" target="_blank" style="color:#fff">dash.cloudflare.com</a>
+          (инструкция — в чате). Код Worker'а:
+        </p>
+        <pre style="background:#000;border:1px solid var(--border);border-radius:6px;padding:10px;font-size:11px;overflow:auto;white-space:pre-wrap">${esc(workerCode)}</pre>
+      </div>
+    </div>`;
+  const inp = $('#worker-input');
+  inp.value = localStorage.getItem('ms_worker_draft') || '';
+  inp.oninput = ()=> localStorage.setItem('ms_worker_draft', inp.value);
+  $('#save-worker').onclick = ()=>{
+    const url = inp.value.trim();
+    if(!url || !/^https?:\/\//.test(url)) return toast('Введите URL, начинающийся с https://','error');
+    setWorkerUrl(url);
+    toast('Сохранено, загружаем…','ok');
+    loadAll();
+  };
+  $('#test-worker').onclick = async ()=>{
+    const url = inp.value.trim().replace(/\/+$/,'');
+    if(!url || !/^https?:\/\//.test(url)) return toast('Введите URL','error');
+    try{
+      const r = await fetch(`${url}?url=${encodeURIComponent(DIRECT(BINS.siteContent)+'/latest')}`, {
+        headers: { 'X-Master-Key': MASTER_KEY }
+      });
+      if(r.ok){ toast('Worker работает ✓','ok'); }
+      else toast('Worker ответил '+r.status,'error');
+    }catch(e){ toast('Не достучались до Worker','error'); }
+  };
+}
+
+const workerCode = `export default {
+  async fetch(request) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Master-Key",
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    const url = new URL(request.url);
+    const target = url.searchParams.get("url");
+    if (!target) return new Response("missing url", { status: 400, headers: cors });
+    const headers = { "Content-Type": "application/json" };
+    const mk = request.headers.get("X-Master-Key");
+    if (mk) headers["X-Master-Key"] = mk;
+    const res = await fetch(target, {
+      method: request.method,
+      headers,
+      body: (request.method === "PUT" || request.method === "POST") ? await request.text() : undefined,
+    });
+    const body = await res.text();
+    return new Response(body, {
+      status: res.status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  },
+};`;
 
 /* ============================================================
    РЕНДЕР
@@ -532,6 +584,7 @@ function viewProfile(){
             <div class="form-row"><label>Новый пароль (пусто — не менять)</label><input name="password" type="password"></div>
             <button class="btn btn-primary" type="submit">Сохранить</button>
           </form>
+          <button class="btn btn-sm" id="change-worker" style="margin-top:10px">Сменить Worker</button>
         </div>
       </div>
     </div>`;
@@ -959,6 +1012,9 @@ function bindEvents(){
 
   const lo = $('#btn-logout');
   if(lo) lo.onclick = ()=>{ localStorage.removeItem('ms_user_id'); state.currentUser=null; state.currentTab='login'; render(); };
+
+  const cw = $('#change-worker');
+  if(cw) cw.onclick = ()=>{ if(confirm('Сменить URL Worker?')){ localStorage.removeItem(WORKER_KEY); state.ready=false; loadAll(); } };
 
   $$('.faq-item').forEach(item=>{ const q = $('.faq-q', item); if(q) q.onclick = ()=> item.classList.toggle('open'); });
 
