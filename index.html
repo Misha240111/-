@@ -134,50 +134,44 @@ const BINS = {
   logs:        '6b10790b9ae09061bb92cd4c'
 };
 const MASTER_KEY = '$2a$10$/lKNp2cCj9lOUJxhWQ0uI./vRHpINQt.MWizWPJOnRinj62u0JIgO';
-const API = id => `https://api.jsonbin.io/v3/b/${id}`;
 
 /* ============================================================
-   УТИЛИТЫ
+   API с цепочкой прокси (fallback)
    ============================================================ */
-const $  = (s,r=document)=>r.querySelector(s);
-const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
-const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nowISO = () => new Date().toISOString();
-const uid = (p='x') => p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const randId6 = () => {
-  let n;
-  do { n = String(Math.floor(100000+Math.random()*900000)); } while (state.users.some(u=>u.id===n));
-  return n;
+const DIRECT = id => `https://api.jsonbin.io/v3/b/${id}`;
+
+const PROXIES = {
+  corsproxy: url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+  allorigins: url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  thingproxy: url => `https://thingproxy.freeboard.io/fetch/${url}`
 };
 
-async function sha256(str){
-  const buf = new TextEncoder().encode(str);
-  const h = await crypto.subtle.digest('SHA-256', buf);
-  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function fmtDate(iso){
-  if(!iso) return '—';
-  const d = new Date(iso);
-  if(isNaN(d)) return '—';
-  const p = n => String(n).padStart(2,'0');
-  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-function isPunishmentActive(p){
-  if(!p) return false;
-  if(!p.until) return true;
-  return new Date(p.until).getTime() > Date.now();
-}
-function toast(msg, type=''){
-  const el = document.createElement('div');
-  el.className = 'toast ' + type;
-  el.textContent = msg;
-  $('#toast-container').appendChild(el);
-  setTimeout(()=>el.remove(), 3500);
+async function fetchWithFallback(targetUrl, opts){
+  // 1) прямой запрос (иногда работает)
+  try{
+    const r = await fetch(targetUrl, opts);
+    if(r && r.ok) return r;
+  }catch(e){}
+  // 2) corsproxy.io
+  try{
+    const r = await fetch(PROXIES.corsproxy(targetUrl), opts);
+    if(r && r.ok) return r;
+  }catch(e){}
+  // 3) allorigins (только GET)
+  if(!opts || !opts.method || opts.method === 'GET'){
+    try{
+      const r = await fetch(PROXIES.allorigins(targetUrl), { headers: opts.headers });
+      if(r && r.ok) return r;
+    }catch(e){}
+  }
+  // 4) thingproxy
+  try{
+    const r = await fetch(PROXIES.thingproxy(targetUrl), opts);
+    if(r && r.ok) return r;
+  }catch(e){}
+  return null;
 }
 
-/* ============================================================
-   API
-   ============================================================ */
 function unwrap(record, key){
   if(record == null) return null;
   if(Array.isArray(record)) return record;
@@ -186,36 +180,28 @@ function unwrap(record, key){
 }
 
 async function binRead(name){
+  const target = DIRECT(BINS[name]) + '/latest';
   try{
-    const res = await fetch(API(BINS[name])+'/latest', {
-      headers: { 'X-Master-Key': MASTER_KEY }
-    });
-    if(!res.ok){ console.warn('Read '+name+' '+res.status); return null; }
+    const res = await fetchWithFallback(target, { headers: { 'X-Master-Key': MASTER_KEY } });
+    if(!res){ console.warn('Read '+name+' failed'); return null; }
     const j = await res.json();
     return unwrap(j.record, name);
   }catch(e){ console.warn('Read error', name, e); return null; }
 }
 
 async function binWrite(name, data){
+  const target = DIRECT(BINS[name]);
   try{
-    const res = await fetch(API(BINS[name]), {
+    const res = await fetchWithFallback(target, {
       method:'PUT',
       headers:{ 'Content-Type':'application/json', 'X-Master-Key': MASTER_KEY },
       body: JSON.stringify(data)
     });
-    if(!res.ok){
-      const t = await res.text().catch(()=> '');
-      console.error('Write '+name+' '+res.status, t);
-      throw new Error('Write '+name+' '+res.status);
-    }
+    if(!res){ console.error('Write '+name+' failed (all proxies)'); return false; }
     return true;
-  }catch(e){
-    console.error('Write error', name, e);
-    return false;
-  }
+  }catch(e){ console.error('Write error', name, e); return false; }
 }
 
-/* Обёртка: всегда пишем { key: [...] }, кроме siteContent */
 const wrapArray = (key, arr) => ({ [key]: arr });
 
 async function saveUsers(){       return binWrite('users',       wrapArray('users',       state.users)); }
@@ -228,7 +214,7 @@ async function saveLogs(){        return binWrite('logs',        wrapArray('logs
 async function saveSiteContent(){ return binWrite('siteContent', state.siteContent); }
 
 /* ============================================================
-   СОСТОЯНИЕ И ДЕФОЛТЫ
+   СОСТОЯНИЕ
    ============================================================ */
 const state = {
   users:[], questions:[], suggestions:[], appeals:[], news:[], ranks:[],
@@ -236,13 +222,61 @@ const state = {
   currentTab:'login', adminTab:null, ready:false
 };
 
+/* ============================================================
+   РАНГИ (новые требования)
+   ------------------------------------------------------------
+   - Верхушка администрации (order 5) — сюда нельзя назначать
+   - Главный администратор (order 4) — сюда нельзя назначать
+   - main_admin (order 6) — служебный, только Антон
+   ============================================================ */
 const DEFAULT_RANKS = [
-  { id:'user',      name:'Пользователь',          order:1, permissions:{} },
-  { id:'helper',    name:'Помощник',              order:2, permissions:{ answerQuestions:true, answerSuggestions:true } },
-  { id:'moderator', name:'Модератор',             order:3, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true } },
-  { id:'admin_2',   name:'Админ 2',               order:4, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, changeInfo:true } },
-  { id:'main_admin',name:'Главный администратор', order:5, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, changeInfo:true, assignAdmins:true, changeRanks:true, changePermissions:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, blockInfoChange:true, publishNews:true } }
+  { id:'user',       name:'Пользователь',          order:1, permissions:{}, assignable:true },
+  { id:'helper',     name:'Помощник',              order:2, permissions:{ answerQuestions:true, answerSuggestions:true }, assignable:true },
+  { id:'moderator',  name:'Модератор',             order:3, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true }, assignable:true },
+  { id:'main_admin_role', name:'Главный администратор', order:4, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, changeInfo:true }, assignable:false },
+  { id:'top_admin',  name:'Верхушка администрации', order:5, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, changeInfo:true, assignAdmins:true, changeRanks:true, changePermissions:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, blockInfoChange:true, publishNews:true }, assignable:false },
+  { id:'main_admin', name:'Служебный (Антон)',     order:6, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, changeInfo:true, assignAdmins:true, changeRanks:true, changePermissions:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, blockInfoChange:true, publishNews:true }, assignable:false, hidden:true }
 ];
+
+/* Для обратной совместимости со старыми корзинами */
+function migrateRanks(ranks){
+  if(!Array.isArray(ranks) || !ranks.length) return JSON.parse(JSON.stringify(DEFAULT_RANKS));
+  // переименовать admin_2 → main_admin_role
+  ranks.forEach(r=>{
+    if(r.id==='admin_2'){
+      r.id = 'main_admin_role';
+      r.name = 'Главный администратор';
+      r.assignable = false;
+    }
+    if(r.id==='main_admin'){
+      r.name = 'Служебный (Антон)';
+      r.assignable = false;
+      r.hidden = true;
+    }
+    if(r.id==='top_admin'){
+      r.name = 'Верхушка администрации';
+      r.assignable = false;
+    }
+    if(typeof r.assignable === 'undefined'){
+      r.assignable = !['main_admin','main_admin_role','top_admin','user'].includes(r.id);
+    }
+  });
+  // добавить недостающие
+  if(!ranks.find(r=>r.id==='main_admin_role')){
+    ranks.push({ id:'main_admin_role', name:'Главный администратор', order:4, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, changeInfo:true }, assignable:false });
+  }
+  if(!ranks.find(r=>r.id==='top_admin')){
+    ranks.push({ id:'top_admin', name:'Верхушка администрации', order:5, permissions:{ answerQuestions:true, answerSuggestions:true, answerAppeals:true, changeInfo:true, assignAdmins:true, changeRanks:true, changePermissions:true, ban:true, blockQuestions:true, blockAppeals:true, blockSuggestions:true, blockInfoChange:true, publishNews:true }, assignable:false });
+  }
+  // пересортировать: user → helper → moderator → main_admin_role → top_admin → main_admin
+  const order = ['user','helper','moderator','main_admin_role','top_admin','main_admin'];
+  ranks.sort((a,b)=>{
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    return (ia<0?99:ia) - (ib<0?99:ib);
+  });
+  ranks.forEach((r,i)=> r.order = i+1);
+  return ranks;
+}
 
 const DEFAULT_SITE = {
   siteName: 'Misha Support',
@@ -291,15 +325,16 @@ async function loadAll(){
     state.news        = Array.isArray(n) ? n : [];
     state.logs        = Array.isArray(l) ? l : [];
 
-    state.ranks       = (Array.isArray(r) && r.length) ? r : JSON.parse(JSON.stringify(DEFAULT_RANKS));
+    state.ranks       = migrateRanks(r);
     state.siteContent = (sc && typeof sc==='object' && !Array.isArray(sc) && Object.keys(sc).length)
       ? sc : JSON.parse(JSON.stringify(DEFAULT_SITE));
 
-    // досоздать ранги/сайт, если пусто
-    if(!Array.isArray(r) || !r.length) await saveRanks();
+    // если ранги мигрировали — сохранить
+    if(!Array.isArray(r) || !r.length || JSON.stringify(r) !== JSON.stringify(state.ranks)){
+      await saveRanks();
+    }
     if(!sc || !Object.keys(sc).length || Array.isArray(sc)) await saveSiteContent();
 
-    // гарантировать админов 0 и 1
     let usersChanged = false;
     if(!state.users.find(u=>u.id==='0')){
       state.users.push({
@@ -315,7 +350,7 @@ async function loadAll(){
       state.users.push({
         id:'1', nickname:'Миша', tgUsername:null,
         passwordHash: await sha256('24012011'),
-        rankId:'admin_2', registeredAt: nowISO(),
+        rankId:'main_admin_role', registeredAt: nowISO(),
         banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null
       });
       usersChanged = true;
@@ -325,6 +360,8 @@ async function loadAll(){
       if(u.password && !u.passwordHash){ u.passwordHash = await sha256(u.password); delete u.password; usersChanged = true; }
       if(!u.rankId){ u.rankId = 'user'; usersChanged = true; }
       if(u.id==='0') u.protected = true;
+      // если ранг удалён — на user
+      if(!getRank(u.rankId)){ u.rankId = 'user'; usersChanged = true; }
     }
     if(usersChanged) await saveUsers();
 
@@ -339,7 +376,7 @@ async function loadAll(){
     render();
   }catch(e){
     console.error('LOAD ERROR', e);
-    $('#app').innerHTML = `<div class="container"><div class="card"><h2>Ошибка загрузки</h2><p class="muted">${esc(e.message)}</p><p class="muted">Проверьте консоль. Если корзины пустые — обновите страницу через 5 секунд.</p></div></div>`;
+    $('#app').innerHTML = `<div class="container"><div class="card"><h2>Ошибка загрузки</h2><p class="muted">${esc(e.message)}</p></div></div>`;
   }
 }
 
@@ -371,6 +408,7 @@ function hasPerm(perm){
   return !!(r && r.permissions && r.permissions[perm]);
 }
 const canBeRestricted = u => !!(u && u.id!=='0');
+const canAssignToRank = rank => !!(rank && rank.assignable !== false && !rank.hidden);
 
 /* ============================================================
    РЕНДЕР
@@ -858,18 +896,22 @@ function adminInfo(){
 function adminRanks(){
   const ranks = state.ranks.slice().sort((a,b)=>a.order-b.order);
   return `
-    <p class="muted" style="margin-bottom:14px">Сверху — самая низкая, снизу — главный администратор (его нельзя переместить выше).</p>
+    <p class="muted" style="margin-bottom:14px">
+      Сверху — самая низкая, снизу — служебный ранг главного администратора.<br>
+      «Главный администратор» и «Верхушка администрации» — назначать людей на них нельзя.
+    </p>
     ${ranks.map((r,i)=>{
       const isMain = r.id==='main_admin';
+      const isFixed = r.id==='main_admin' || r.id==='top_admin' || r.id==='main_admin_role';
       return `
         <div class="rank-row">
-          <div class="rank-name">${esc(r.name)}</div>
+          <div class="rank-name">${esc(r.name)} ${r.hidden?'<span class="muted" style="font-size:11px">(скрытый)</span>':''}</div>
           <div class="muted">#${r.order}</div>
           <div class="rank-actions">
             <button class="btn btn-sm" data-rank-up="${esc(r.id)}" ${i===0?'disabled':''}>↑</button>
             <button class="btn btn-sm" data-rank-down="${esc(r.id)}" ${isMain||i===ranks.length-1?'disabled':''}>↓</button>
             ${(isMainAdmin()||hasPerm('changePermissions'))?`<button class="btn btn-sm" data-rank-perms="${esc(r.id)}">Права</button>`:''}
-            ${(!isMain && (isMainAdmin()||hasPerm('changeRanks')))?`<button class="btn btn-sm btn-danger" data-rank-del="${esc(r.id)}">×</button>`:''}
+            ${(!isFixed && (isMainAdmin()||hasPerm('changeRanks')))?`<button class="btn btn-sm btn-danger" data-rank-del="${esc(r.id)}">×</button>`:''}
           </div>
         </div>`;
     }).join('')}
@@ -881,9 +923,15 @@ function adminRanks(){
 }
 
 function adminAssign(){
-  return `<p class="muted" style="margin-bottom:14px">Права выдаются автоматически по должности.</p>
+  return `<p class="muted" style="margin-bottom:14px">
+    На «Главный администратор» и «Верхушку администрации» назначать нельзя — они закреплены за ключевыми лицами.
+  </p>
     ${state.users.map(u=>{
       const r = getRank(u.rankId);
+      const assignableRanks = state.ranks
+        .slice()
+        .sort((a,b)=>a.order-b.order)
+        .filter(rk => canAssignToRank(rk));
       return `
         <div class="item">
           <div class="item-header">
@@ -891,9 +939,9 @@ function adminAssign(){
               <div class="item-author">${esc(u.nickname)} <span class="item-meta">(ID ${esc(u.id)})</span></div>
               <div class="item-meta">Роль: ${esc(r?r.name:'—')}</div>
             </div>
-            <select data-assign-rank="${esc(u.id)}" ${u.id==='0'?'disabled':''} style="max-width:220px">
-              ${state.ranks.slice().sort((a,b)=>a.order-b.order).map(rk=>`
-                <option value="${esc(rk.id)}" ${rk.id===u.rankId?'selected':''} ${rk.id==='main_admin'?'disabled':''}>${esc(rk.name)}</option>
+            <select data-assign-rank="${esc(u.id)}" ${u.id==='0'?'disabled':''} style="max-width:260px">
+              ${assignableRanks.map(rk=>`
+                <option value="${esc(rk.id)}" ${rk.id===u.rankId?'selected':''}>${esc(rk.name)}</option>
               `).join('')}
             </select>
           </div>
@@ -1013,7 +1061,8 @@ function bindEvents(){
 
     const user = { id:randId6(), nickname:nick, tgUsername:tg, passwordHash:await sha256(fr.password.value), rankId:'user', registeredAt:nowISO(), banned:null, supportBlocked:null, appealBlocked:null, suggestionsBlocked:null };
     state.users.push(user);
-    await saveUsers();
+    const ok = await saveUsers();
+    if(!ok) return toast('Не удалось сохранить (нет доступа к базе). Попробуйте позже.','error');
     await addLog('register', `Новый пользователь ${nick} (ID ${user.id})`);
     state.currentUser = user;
     localStorage.setItem('ms_user_id', user.id);
@@ -1042,7 +1091,8 @@ function bindEvents(){
     const u = state.currentUser;
     if(isPunishmentActive(u.supportBlocked)) return toast('Запрещено','error');
     state.questions.push({ id:uid('q'), userId:u.id, nickname:u.nickname, text:fq.text.value.trim(), createdAt:nowISO(), answered:false });
-    await saveQuestions();
+    const ok = await saveQuestions();
+    if(!ok) return toast('Не удалось сохранить вопрос','error');
     await addLog('question', `Вопрос от ${u.nickname}`);
     toast('Отправлено','ok');
     render();
@@ -1054,7 +1104,8 @@ function bindEvents(){
     const u = state.currentUser;
     if(isPunishmentActive(u.suggestionsBlocked)) return toast('Запрещено','error');
     state.suggestions.push({ id:uid('s'), userId:u.id, nickname:u.nickname, text:fs.text.value.trim(), createdAt:nowISO(), answered:false });
-    await saveSuggestions();
+    const ok = await saveSuggestions();
+    if(!ok) return toast('Не удалось сохранить предложение','error');
     await addLog('suggestion', `Предложение от ${u.nickname}`);
     toast('Отправлено','ok');
     render();
@@ -1182,7 +1233,7 @@ function bindEvents(){
     e.preventDefault();
     const name = far.name.value.trim();
     if(!name) return;
-    state.ranks.push({ id:uid('r'), name, order:Math.max(...state.ranks.map(r=>r.order))+1, permissions:{} });
+    state.ranks.push({ id:uid('r'), name, order:Math.max(...state.ranks.map(r=>r.order))+1, permissions:{}, assignable:true });
     normalizeRanks();
     await saveRanks();
     render();
@@ -1192,6 +1243,8 @@ function bindEvents(){
     sel.onchange = async ()=>{
       const u = state.users.find(x=>x.id===sel.dataset.assignRank);
       if(!u || u.id==='0') return;
+      const rank = getRank(sel.value);
+      if(!canAssignToRank(rank)){ toast('На эту должность назначать нельзя','error'); sel.value = u.rankId; return; }
       u.rankId = sel.value;
       await saveUsers();
       await addLog('assign', `${u.nickname} → ${sel.value}`);
@@ -1220,9 +1273,13 @@ async function moveRank(id, dir){
 }
 
 async function deleteRank(id){
-  if(id==='main_admin') return;
+  const r = getRank(id);
+  if(!r) return;
+  if(['main_admin','main_admin_role','top_admin','user'].includes(id)){
+    return toast('Эту должность удалять нельзя','error');
+  }
   if(!confirm('Удалить должность? Пользователи с ней станут обычными.')) return;
-  state.ranks = state.ranks.filter(r=>r.id!==id);
+  state.ranks = state.ranks.filter(x=>x.id!==id);
   state.users.forEach(u=>{ if(u.rankId===id) u.rankId='user'; });
   normalizeRanks();
   await saveRanks();
